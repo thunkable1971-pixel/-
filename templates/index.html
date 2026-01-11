@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FALCON BOT | أقوى بوت ديسكورد عربي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=2">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --accent: #10b981;
+            --dark: #0f172a;
+            --darker: #020617;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--darker);
+            color: #fff;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Animated Background */
+        .bg-glow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .glow-1 {
+            position: absolute;
+            top: -10%;
+            left: -10%;
+            width: 50%;
+            height: 50%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 70%);
+            animation: move 20s infinite alternate;
+        }
+
+        .glow-2 {
+            position: absolute;
+            bottom: -10%;
+            right: -10%;
+            width: 50%;
+            height: 50%;
+            background: radial-gradient(circle, rgba(236, 72, 153, 0.1) 0%, transparent 70%);
+            animation: move 15s infinite alternate-reverse;
+        }
+
+        @keyframes move {
+            from {
+                transform: translate(0, 0);
+            }
+
+            to {
+                transform: translate(10%, 10%);
+            }
+        }
+
+        /* Navbar */
+        nav {
+            padding: 2rem 10%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: absolute;
+            top: 0;
+            width: 100%;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: #cbd5e1;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .nav-link:hover {
+            color: #fff;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border-radius: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 25px -5px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-glass {
+            background: var(--glass);
+            color: white;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-glass:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 10%;
+            padding-top: 100px;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 2rem;
+            background: linear-gradient(to bottom, #fff 50%, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: #94a3b8;
+            max-width: 700px;
+            margin-bottom: 3rem;
+        }
+
+        .hero-btns {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        /* Stats Section */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            width: 100%;
+            max-width: 1000px;
+            margin-top: 5rem;
+        }
+
+        .stat-card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            padding: 2rem;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .stat-card h3 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        .stat-card p {
+            font-weight: 600;
+            color: #94a3b8;
+        }
+
+        /* Features Section */
+        .features {
+            padding: 8rem 10%;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 5rem;
+        }
+
+        .section-title h2 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.01) 100%);
+            border: 1px solid var(--glass-border);
+            padding: 3rem 2rem;
+            border-radius: 24px;
+            transition: all 0.3s;
+        }
+
+        .feature-card:hover {
+            border-color: var(--primary);
+            transform: scale(1.02);
+        }
+
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--primary);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .feature-card h4 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card p {
+            color: #94a3b8;
+        }
+
+        /* Footer */
+        footer {
+            padding: 4rem 10%;
+            background: var(--dark);
+            text-align: center;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .footer-logo {
+            font-weight: 900;
+            font-size: 1.5rem;
+            color: #fff;
+            margin-bottom: 2rem;
+            display: inline-block;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 2rem;
+        }
+
+        .social-link {
+            width: 45px;
+            height: 45px;
+            background: var(--glass);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .social-link:hover {
+            background: var(--primary);
+            transform: rotate(360deg);
+        }
+
+        @media (max-width: 768px) {
+            .hero-btns {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            nav {
+                padding: 1.5rem 5%;
+            }
+
+            .nav-links {
+                display: none;
+            }
+        }
+    </style>
+    </style>
+    {% if is_premium_bot %}
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Cairo:wght@400;600;700&display=swap');
+
+        :root {
+            /* Luxury Gold Palette */
+            --gold-1: #BF953F;
+            --gold-2: #FCF6BA;
+            --gold-3: #B38728;
+            --gold-4: #FBF5B7;
+            --gold-5: #AA771C;
+
+            --royal-bg: #030303;
+            --royal-card: rgba(20, 20, 20, 0.6);
+            --royal-border: linear-gradient(135deg, var(--gold-1), var(--gold-3));
+        }
+
+        body {
+            background-color: var(--royal-bg);
+            background-image:
+                radial-gradient(circle at 15% 50%, rgba(191, 149, 63, 0.08), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(170, 119, 28, 0.08), transparent 25%);
+        }
+
+        /* Gold Gradient Text */
+        .logo,
+        h1,
+        h2,
+        .stat-card h3,
+        .nav-link:hover,
+        .feature-card h4 {
+            background: linear-gradient(to bottom, var(--gold-2) 0%, var(--gold-1) 50%, var(--gold-3) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent !important;
+            text-shadow: 0 0 20px rgba(191, 149, 63, 0.2);
+        }
+
+        /* Elegant Buttons */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--gold-1) 0%, var(--gold-5) 100%);
+            border: 1px solid var(--gold-2);
+            color: #000 !important;
+            font-weight: 800;
+            box-shadow: 0 0 15px rgba(191, 149, 63, 0.4);
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: 0.5s;
+        }
+
+        .btn-primary:hover::after {
+            left: 100%;
+        }
+
+        .btn-glass {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--gold-3);
+            color: var(--gold-2) !important;
+        }
+
+        .btn-glass:hover {
+            background: rgba(191, 149, 63, 0.1);
+            box-shadow: 0 0 15px rgba(191, 149, 63, 0.2);
+        }
+
+        /* Luxury Cards */
+        .stat-card,
+        .feature-card {
+            background: var(--royal-card);
+            border: 1px solid transparent;
+            border-image-source: linear-gradient(135deg, var(--gold-1), transparent, var(--gold-3));
+            border-image-slice: 1;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .feature-icon {
+            background: linear-gradient(135deg, var(--gold-1), var(--gold-5)) !important;
+            box-shadow: 0 0 20px rgba(191, 149, 63, 0.3) !important;
+            color: #000;
+        }
+
+        /* Navbar Enhancement */
+        nav {
+            background: linear-gradient(to bottom, rgba(5, 5, 5, 0.95), rgba(5, 5, 5, 0.8));
+            border-bottom: 1px solid var(--gold-5);
+            backdrop-filter: blur(10px);
+        }
+
+        .logo i {
+            color: var(--gold-1);
+            -webkit-text-fill-color: initial !important;
+            /* Keep icon color solid gold */
+        }
+
+        /* Hide elements that clash */
+        .bg-glow {
+            display: none;
+        }
+    </style>
+    {% endif %}
+</head>
+
+<body>
+    <div class="bg-glow">
+        <div class="glow-1"></div>
+        <div class="glow-2"></div>
+    </div>
+
+    <nav>
+        <div class="logo">
+            <i class="fa-solid fa-bolt"></i>
+            FALCON
+        </div>
+        <div class="nav-links">
+            <a href="#features" class="nav-link">المميزات</a>
+            <a href="https://discord.gg/UZ6TdTPu" class="nav-link">الدعم</a>
+            {% if session.user_id %}
+            <a href="/dashboard" class="btn btn-primary">لوحة التحكم</a>
+            <a href="/logout" class="nav-link" style="color: var(--secondary);"><i
+                    class="fa-solid fa-right-from-bracket"></i> خروج</a>
+            {% else %}
+            <a href="/login" class="btn btn-primary">تسجيل الدخول</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <section class="hero">
+        <h1>بوت متكامل <br> لإدارة سيرفرات الديسكورد</h1>
+        <p>ارتق بسيرفرك إلى مستوى جديد مع نظام حماية متطور، مستويات، موسيقى، وألعاب ترفيهية.. كل ذلك في بوت واحد!</p>
+
+        <div class="hero-btns">
+            <a href="https://discord.com/api/oauth2/authorize?client_id=1040929866759020696&permissions=8&scope=bot%20applications.commands"
+                class="btn btn-primary">
+                <i class="fa-solid fa-plus"></i> أضف للسيرفر الآن
+            </a>
+            <a href="/dashboard" class="btn btn-glass">
+                <i class="fa-solid fa-gauge-high"></i> ابدأ التخصيص
+            </a>
+        </div>
+
+        <!-- Mobile Login Help Section -->
+        <div
+            style="margin-top: 3rem; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); padding: 1.5rem; border-radius: 15px; max-width: 600px; text-align: right; margin-left: auto; margin-right: auto; backdrop-filter: blur(10px);">
+            <h4
+                style="color: #ef4444; margin-bottom: 0.5rem; display: flex; align-items: center; justify-content: flex-end; gap: 8px;">
+                مشكلة الدخول من الجوال؟ <i class="fa-solid fa-mobile-screen"></i>
+            </h4>
+            <p style="font-size: 0.9rem; color: #fca5a5; margin-bottom: 1rem;">إذا ظهر لك خطأ "Invalid OAuth2 Redirect
+                URI" عند الدخول من الجوال، يرجى إضافة الرابط التالي في Discord Developer Portal:</p>
+            <code
+                style="background: #000; padding: 10px; border-radius: 8px; color: #10b981; font-family: monospace; display: block; margin-bottom: 1rem; direction: ltr; border: 1px solid #10b981;">
+                <script>document.write(window.location.origin + "/callback");</script>
+            </code>
+            <p style="font-size: 0.8rem; color: #94a3b8;">تأكد من نسخ الرابط الأخضر أعلاه بدقة ووضعه في قسم OAuth2 >
+                Redirects.</p>
+        </div>
+
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3 id="guildCount">{{ guild_count|default(0) }}</h3>
+                <p>سيرفر مفعل</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="memberCount">{{ member_count|default(0) }}</h3>
+                <p>مستخدم مستفيد</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="commandCount">{{ command_count|default(0) }}</h3>
+                <p>أمر احترافي</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="features" id="features">
+        <div class="section-title">
+            <h2>لماذا FALCON؟</h2>
+            <p style="color: #94a3b8;">نقدم لك كل الأدوات التي تحتاجها لبناء مجتمع ناجح</p>
+        </div>
+
+        <div class="features-grid">
+            <!-- Premium -->
+            <div class="feature-card" style="border-color: rgba(255, 215, 0, 0.3);">
+                <div class="feature-icon"
+                    style="background: linear-gradient(135deg, #ffd700, #f59e0b); box-shadow: 0 10px 20px rgba(245, 158, 11, 0.4);">
+                    <i class="fa-solid fa-crown"></i>
+                </div>
+                <h4 style="color: #ffd700;">نظام بريميوم متكامل</h4>
+                <p>حول البوت إلى "بوتك الخاص"! غير الاسم، الصورة، والبادئة (Prefix) لتناسب هوية سيرفرك بالكامل، مع
+                    إمكانية نقل ملكية البريميوم.</p>
+            </div>
+
+            <!-- Dashboard -->
+            <div class="feature-card">
+                <div class="feature-icon" style="background: var(--primary);"><i class="fa-solid fa-chart-pie"></i>
+                </div>
+                <h4>لوحة تحكم إحترافية</h4>
+                <p>إحصائيات دقيقة وحية: تتبع وقت الصوت لكل عضو، عدد الرسائل، الأعضاء المتفاعلين، وحالة السيرفر لحظة
+                    بلحظة.</p>
+            </div>
+
+            <!-- Protection -->
+            <div class="feature-card">
+                <div class="feature-icon" style="background: #ef4444; box-shadow: 0 10px 20px rgba(239, 68, 68, 0.4);">
+                    <i class="fa-solid fa-shield-cat"></i>
+                </div>
+                <h4>حماية قوية (Anti-Raid)</h4>
+                <p>نظام حماية ذكي يمنع الروابط، السبام، والكلمات الممنوعة تلقائياً، مع سجلات (Logs) شفافة لكل إجراء.</p>
+            </div>
+
+            <!-- Leveling -->
+            <div class="feature-card">
+                <div class="feature-icon" style="background: #10b981; box-shadow: 0 10px 20px rgba(16, 185, 129, 0.4);">
+                    <i class="fa-solid fa-arrow-trend-up"></i>
+                </div>
+                <h4>نظام XP وتفاعل</h4>
+                <p>تنافس على الصدارة! نظام مستويات (Leveling) عادل يكافئ الأعضاء على تفاعلهم النصي والصوتي برتب وجوائز.
+                </p>
+            </div>
+
+            <!-- Games -->
+            <div class="feature-card">
+                <div class="feature-icon" style="background: #8b5cf6; box-shadow: 0 10px 20px rgba(139, 92, 246, 0.4);">
+                    <i class="fa-solid fa-gamepad"></i>
+                </div>
+                <h4>ألعاب وفعاليات</h4>
+                <p>مكتبة ألعاب ممتعة (كت تويت، لو خيروك، كرة، روليت) لإحياء التفاعل والجو الترفيهي في السيرفر.</p>
+            </div>
+
+            <!-- Tickets -->
+            <div class="feature-card">
+                <div class="feature-icon" style="background: #ec4899; box-shadow: 0 10px 20px rgba(236, 72, 153, 0.4);">
+                    <i class="fa-solid fa-ticket"></i>
+                </div>
+                <h4>تذاكر دعم فني</h4>
+                <p>نظم طلبات الدعم والمساعدة في سيرفرك بنظام تذاكر (Tickets) سهل الاستخدام مع أرشيف كامل للمحادثات.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-logo">FALCON BOT</div>
+        <div class="social-links">
+            <a href="#" class="social-link"><i class="fa-brands fa-discord"></i></a>
+            <a href="#" class="social-link"><i class="fa-brands fa-twitter"></i></a>
+            <a href="#" class="social-link"><i class="fa-brands fa-github"></i></a>
+        </div>
+        <p style="color: #64748b; font-size: 0.9rem;">&copy; 2025 FALCON System. جميع الحقوق محفوظة.</p>
+    </footer>
+
+    <script>
+        // Count up animation for stats
+        function animateValue(obj, start, end, duration) {
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                obj.innerHTML = Math.floor(progress * (end - start) + start);
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        window.onload = () => {
+            const guildCount = parseInt(document.getElementById('guildCount').innerText);
+            const memberCount = parseInt(document.getElementById('memberCount').innerText);
+            const commandCount = parseInt(document.getElementById('commandCount').innerText);
+
+            animateValue(document.getElementById('guildCount'), 0, guildCount, 2000);
+            animateValue(document.getElementById('memberCount'), 0, memberCount, 1500);
+            animateValue(document.getElementById('commandCount'), 0, commandCount, 2000);
+        };
+    </script>
+</body>
+
+</html>

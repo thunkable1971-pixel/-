@@ -1,0 +1,25 @@
+    @commands.command(name="رتبة", aliases=["role", "roles", "اعطاء-رتبة"])
+    @commands.has_permissions(manage_roles=True)
+    async def role(self, ctx, member: discord.Member, role: discord.Role):
+        """إعطاء أو سحب رتبة من عضو"""
+        # Hierarchy checks
+        if ctx.author.id != ctx.guild.owner_id:
+            if role >= ctx.author.top_role:
+                await ctx.send("🚫 **لا يمكنك التحكم برتبة أعلى منك أو مساوية لك!**")
+                return
+
+        if role >= ctx.guild.me.top_role:
+            await ctx.send("🚫 **لا يمكنني إعطاء هذه الرتبة لأنها أعلى من رتبتي!**")
+            return
+
+        try:
+            if role in member.roles:
+                await member.remove_roles(role)
+                await ctx.send(f"✅ **تم سحب رتبة {role.name} من {member.mention}.**")
+            else:
+                await member.add_roles(role)
+                await ctx.send(f"✅ **تم إعطاء رتبة {role.name} لـ {member.mention}.**")
+        except discord.Forbidden:
+            await ctx.send("❌ **ليس لدي صلاحية لتعديل الرتب.**")
+        except Exception as e:
+            await ctx.send(f"❌ **حدث خطأ:** {e}")

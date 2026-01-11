@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+
+{% block breadcrumb %}لوحة تحكم المالِك{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <!-- Global Stats Header -->
+    <div
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+        <div class="glass-card" style="text-align: center; border-right: 4px solid var(--accent-primary);">
+            <div style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 0.5rem;">إجمالي السيرفرات</div>
+            <div style="font-size: 2rem; font-weight: 900; color: #fff;">{{ guild_count }}</div>
+        </div>
+        <div class="glass-card" style="text-align: center; border-right: 4px solid var(--accent-secondary);">
+            <div style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 0.5rem;">إجمالي المستخدمين</div>
+            <div style="font-size: 2rem; font-weight: 900; color: #fff;">{{ member_count }}</div>
+        </div>
+        <div class="glass-card" style="text-align: center; border-right: 4px solid var(--success);">
+            <div style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 0.5rem;">حالة البوت</div>
+            <div style="font-size: 1.2rem; font-weight: 700; color: var(--success);">
+                <i class="fa-solid fa-circle-check"></i> متصل
+            </div>
+        </div>
+    </div>
+
+    <!-- Global Action Panel -->
+    <div class="glass-card" style="margin-bottom: 2rem;">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 1.5rem;">
+            <i class="fa-solid fa-bullhorn" style="font-size: 1.5rem; color: var(--accent-primary);"></i>
+            <h3 style="font-size: 1.3rem; font-weight: 800;">إرسال إعلان عالمي (Broadcast)</h3>
+        </div>
+        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.5rem;">
+            سيتم إرسال هذا الإعلان كرسالة Embed لجميع السيرفرات التي يتواجد بها البوت في القناة الافتراضية.
+        </p>
+        <form action="/api/admin/broadcast" method="POST">
+            <textarea name="message" rows="4"
+                style="width: 100%; background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); border-radius: 12px; padding: 1rem; color: #fff; margin-bottom: 1rem; font-family: 'Cairo', sans-serif;"
+                placeholder="اكتب رسالتك هنا..."></textarea>
+            <button type="submit" class="btn btn-primary"
+                style="width: 100%; justify-content: center; background: linear-gradient(135deg, #f59e0b, #d97706); border: none;">
+                <i class="fa-solid fa-paper-plane"></i> إرسال الإعلان لجميع السيرفرات
+            </button>
+        </form>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start;">
+        <!-- Whitelist Management -->
+        <div class="glass-card">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 1.5rem;">
+                <i class="fa-solid fa-user-shield" style="font-size: 1.5rem; color: var(--accent-secondary);"></i>
+                <h3 style="font-size: 1.3rem; font-weight: 800;">إدارة القائمة البيضاء (Dashboard)</h3>
+            </div>
+
+            <form action="/api/whitelist/add" method="POST" style="display: flex; gap: 10px; margin-bottom: 1.5rem;">
+                <input type="text" name="user_id" placeholder="User ID"
+                    style="flex: 1; background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); border-radius: 8px; padding: 10px; color: #fff;">
+                <button type="submit" class="btn btn-primary" style="padding: 10px 20px;">إضافة</button>
+            </form>
+
+            <div style="max-height: 300px; overflow-y: auto;">
+                {% for user in whitelisted_users %}
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid var(--glass-border);">
+                    <div>
+                        <div style="font-weight: 700; font-size: 0.95rem;">{{ user.name }}</div>
+                        <div style="font-size: 0.8rem; color: var(--text-secondary);">{{ user.id }}</div>
+                    </div>
+                    {% if user.id|int != session.user_id|int %}
+                    <form action="/api/whitelist/delete" method="POST">
+                        <input type="hidden" name="user_id" value="{{ user.id }}">
+                        <button type="submit"
+                            style="background: none; border: none; color: var(--error); cursor: pointer;">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </form>
+                    {% else %}
+                    <span
+                        style="font-size: 0.75rem; background: var(--accent-primary); padding: 2px 8px; border-radius: 40px; color: #fff;">أنت</span>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Level Management -->
+        <div class="glass-card">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 1.5rem;">
+                <i class="fa-solid fa-ranking-star" style="font-size: 1.5rem; color: #f59e0b;"></i>
+                <h3 style="font-size: 1.3rem; font-weight: 800;">إدارة مستويات الأعضاء</h3>
+            </div>
+            <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1.5rem;">
+                تعديل مستوى ونقاط الخبرة (XP) لأي عضو عن طريق الأيدي الخاص به.
+            </p>
+
+            <form action="/api/levels/update" method="POST" style="display: flex; flex-direction: column; gap: 1rem;">
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-size: 0.9rem;">أيدي المستخدم (User
+                        ID)</label>
+                    <input type="text" name="user_id" placeholder="مثلاً: 662986796422004736" required
+                        style="width: 100%; background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); border-radius: 8px; padding: 10px; color: #fff;">
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div>
+                        <label style="display: block; margin-bottom: 5px; font-size: 0.9rem;">المستوى الجديد</label>
+                        <input type="number" name="level" value="1" min="1" required
+                            style="width: 100%; background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); border-radius: 8px; padding: 10px; color: #fff;">
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 5px; font-size: 0.9rem;">الـ XP الحالي</label>
+                        <input type="number" name="xp" value="0" min="0" required
+                            style="width: 100%; background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); border-radius: 8px; padding: 10px; color: #fff;">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; background: #f59e0b; border: none;">
+                    <i class="fa-solid fa-save"></i> تحديث البيانات
+                </button>
+            </form>
+        </div>
+
+        <!-- Global Server List -->
+        <div class="glass-card">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 1.5rem;">
+                <i class="fa-solid fa-server" style="font-size: 1.5rem; color: var(--success);"></i>
+                <h3 style="font-size: 1.3rem; font-weight: 800;">قائمة السيرفرات العالمية</h3>
+            </div>
+
+            <div style="max-height: 400px; overflow-y: auto;">
+                {% for guild in guilds %}
+                <div
+                    style="display: flex; align-items: center; gap: 12px; padding: 12px; border-bottom: 1px solid var(--glass-border);">
+                    {% if guild.icon %}
+                    <img src="{{ guild.icon.url }}"
+                        style="width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--glass-border);">
+                    {% else %}
+                    <div
+                        style="width: 40px; height: 40px; border-radius: 12px; background: var(--glass); display: flex; align-items: center; justify-content: center; font-weight: 900;">
+                        {{ guild.name[0] }}
+                    </div>
+                    {% endif %}
+                    <div style="flex: 1;">
+                        <div style="font-weight: 700; font-size: 0.95rem;">{{ guild.name }}</div>
+                        <div style="font-size: 0.8rem; color: var(--text-secondary);">
+                            {{ guild.member_count }} عضو • ID: {{ guild.id }}
+                        </div>
+                    </div>
+                    <a href="/settings/{{ guild.id }}" style="color: var(--accent-primary); text-decoration: none;">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

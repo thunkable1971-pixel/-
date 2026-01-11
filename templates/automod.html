@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block breadcrumb %}
+<i class="fa-solid fa-shield-halved"></i> الحماية التلقائية
+{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <!-- Server Selector -->
+    <div class="glass-card" style="margin-bottom: 2rem;">
+        <h3 style="margin-bottom: 1rem; display: flex; align-items: center; gap: 10px;">
+            <i class="fa-solid fa-server"></i> اختر السيرفر
+        </h3>
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            {% for guild in guilds %}
+            <a href="/automod/{{ guild.id }}"
+                class="btn {% if guild.id == guild_id %}btn-primary{% else %}btn-outline{% endif %}"
+                style="flex: 0 0 auto;">
+                {% if guild.icon %}
+                <img src="{{ guild.icon }}" alt="{{ guild.name }}"
+                    style="width: 20px; height: 20px; border-radius: 50%;">
+                {% endif %}
+                {{ guild.name }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Anti-Links Protection -->
+    <div class="glass-card" style="margin-bottom: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <div>
+                <h2 style="margin-bottom: 0.5rem; display: flex; align-items: center; gap: 10px;">
+                    <i class="fa-solid fa-link-slash"></i> حماية الروابط
+                </h2>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                    منع إرسال الروابط في السيرفر (http, discord.gg, etc.)
+                </p>
+            </div>
+            <div style="font-size: 2rem;">
+                {% if anti_links_enabled %}
+                <i class="fa-solid fa-toggle-on" style="color: var(--success);"></i>
+                {% else %}
+                <i class="fa-solid fa-toggle-off" style="color: var(--text-secondary);"></i>
+                {% endif %}
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 1rem;">
+            <form method="POST" action="/api/automod/antilinks" style="flex: 1;">
+                <input type="hidden" name="guild_id" value="{{ guild_id }}">
+                <input type="hidden" name="action" value="enable">
+                <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;" {% if
+                    anti_links_enabled %}disabled style="opacity: 0.5; cursor: not-allowed;" {% endif %}>
+                    <i class="fa-solid fa-shield-halved"></i> تفعيل الحماية
+                </button>
+            </form>
+
+            <form method="POST" action="/api/automod/antilinks" style="flex: 1;">
+                <input type="hidden" name="guild_id" value="{{ guild_id }}">
+                <input type="hidden" name="action" value="disable">
+                <button type="submit" class="btn btn-outline" style="width: 100%; justify-content: center;" {% if not
+                    anti_links_enabled %}disabled style="opacity: 0.5; cursor: not-allowed;" {% endif %}>
+                    <i class="fa-solid fa-shield-xmark"></i> إيقاف الحماية
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Blacklisted Words -->
+    <div class="glass-card">
+        <h2 style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px;">
+            <i class="fa-solid fa-ban"></i> الكلمات الممنوعة
+        </h2>
+
+        <!-- Add Word Form -->
+        <form method="POST" action="/api/automod/words/add" style="margin-bottom: 2rem;">
+            <input type="hidden" name="guild_id" value="{{ guild_id }}">
+            <div style="display: flex; gap: 1rem;">
+                <input type="text" name="word" placeholder="أدخل كلمة ممنوعة..." required
+                    style="flex: 1; padding: 0.75rem 1rem; border-radius: 12px; border: 1px solid var(--glass-border); 
+                              background: rgba(255,255,255,0.05); color: white; font-family: inherit; font-size: 1rem;">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-plus"></i> إضافة
+                </button>
+            </div>
+        </form>
+
+        <!-- Words List -->
+        {% if blacklisted_words %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem;">
+            {% for word in blacklisted_words %}
+            <div
+                style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); 
+                        border-radius: 12px; padding: 1rem; display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-weight: 600; color: var(--danger);">{{ word }}</span>
+                <form method="POST" action="/api/automod/words/remove" style="margin: 0;">
+                    <input type="hidden" name="guild_id" value="{{ guild_id }}">
+                    <input type="hidden" name="word" value="{{ word }}">
+                    <button type="submit"
+                        style="background: none; border: none; color: var(--danger); cursor: pointer; font-size: 1.2rem;"
+                        onclick="return confirm('هل أنت متأكد من حذف هذه الكلمة؟');">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 3rem; color: var(--text-secondary);">
+            <i class="fa-solid fa-inbox" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+            <p>لا توجد كلمات ممنوعة حالياً</p>
+            <p style="font-size: 0.9rem; margin-top: 0.5rem;">أضف كلمات لحماية السيرفر من المحتوى غير المرغوب</p>
+        </div>
+        {% endif %}
+
+        <!-- Info Box -->
+        <div style="margin-top: 2rem; padding: 1rem; background: rgba(99, 102, 241, 0.1); 
+                    border: 1px solid rgba(99, 102, 241, 0.3); border-radius: 12px;">
+            <h4 style="margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-circle-info"></i> ملاحظات مهمة
+            </h4>
+            <ul style="list-style: none; padding: 0; margin: 0; color: var(--text-secondary); font-size: 0.9rem;">
+                <li style="margin-bottom: 0.5rem;">
+                    <i class="fa-solid fa-check" style="color: var(--success); margin-left: 8px;"></i>
+                    المسؤولون معفيون من جميع الفلاتر
+                </li>
+                <li style="margin-bottom: 0.5rem;">
+                    <i class="fa-solid fa-check" style="color: var(--success); margin-left: 8px;"></i>
+                    الفلترة غير حساسة لحالة الأحرف (كبيرة/صغيرة)
+                </li>
+                <li>
+                    <i class="fa-solid fa-check" style="color: var(--success); margin-left: 8px;"></i>
+                    يتم حذف الرسالة فوراً وإرسال تنبيه للعضو
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<style>
+    input:focus {
+        outline: none;
+        border-color: var(--accent-primary);
+        box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+    }
+</style>
+{% endblock %}

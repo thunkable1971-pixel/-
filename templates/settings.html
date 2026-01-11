@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+
+{% block breadcrumb %}إعدادات السيرفر{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+
+    <!-- Server Selector -->
+    <div class="glass-card" style="margin-bottom: 1.5rem; padding: 1rem;">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                {% if current_guild and current_guild.icon %}
+                <img src="{{ current_guild.icon.url }}"
+                    style="width: 48px; height: 48px; border-radius: 12px; border: 2px solid var(--accent-primary);">
+                {% else %}
+                <div
+                    style="width: 48px; height: 48px; border-radius: 12px; background: var(--accent-primary); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.2rem;">
+                    {{ (current_guild.name if current_guild else "S")[0] }}
+                </div>
+                {% endif %}
+                <div>
+                    <h2 style="font-size: 1.2rem; font-weight: 800; margin: 0;">{{ current_guild.name if current_guild
+                        else "اختر سيرفر" }}</h2>
+                    <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0;">معرف السيرفر: {{ guild_id }}
+                    </p>
+                </div>
+            </div>
+
+            <div style="position: relative; min-width: 250px;">
+                <select onchange="window.location.href='/settings/' + this.value"
+                    style="background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); border-radius: 12px; padding: 10px 15px; width: 100%; color: white; cursor: pointer; appearance: none;">
+                    {% for g in guilds %}
+                    <option value="{{ g.id }}" {{ 'selected' if g.id|string==guild_id|string }}>{{ g.name }}</option>
+                    {% endfor %}
+                </select>
+                <i class="fa-solid fa-chevron-down"
+                    style="position: absolute; left: 15px; top: 15px; pointer-events: none; color: var(--text-secondary);"></i>
+            </div>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 1.5rem;">
+
+
+        <!-- Prefix Section -->
+        <div class="glass-card">
+            <div
+                style="display: flex; align-items: center; gap: 12px; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                <i class="fa-solid fa-terminal" style="color: var(--accent-primary); font-size: 1.3rem;"></i>
+                <h3 style="font-size: 1.2rem; font-weight: 800;">بادئة الأوامر (Prefix)</h3>
+            </div>
+
+            <form action="/api/prefix" method="POST">
+                <input type="hidden" name="guild_id" value="{{ guild_id }}">
+                <div style="display: flex; gap: 10px;">
+                    <div style="position: relative; flex: 1;">
+                        <input type="text" name="prefix" value="{{ prefix }}" maxlength="5"
+                            style="background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); border-radius: 12px; padding: 12px 15px; width: 100%; color: white; transition: all 0.3s; font-size: 1.2rem; text-align: center; font-family: monospace;"
+                            placeholder="بدون بادئة">
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa-solid fa-save"></i> حفظ
+                    </button>
+                </div>
+                <p style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 1rem;">
+                    هذا الرمز يُستخدم قبل كل أمر. اترك الحقل فارغاً لتشغيل الأوامر <b>بدون بادئة</b>.
+                </p>
+            </form>
+        </div>
+
+        <!-- Bot Status Section -->
+        <div class="glass-card">
+            <div
+                style="display: flex; align-items: center; gap: 12px; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                <i class="fa-solid fa-circle-dot" style="color: var(--success); font-size: 1.3rem;"></i>
+                <h3 style="font-size: 1.2rem; font-weight: 800;">حالة البوت (Bot Status)</h3>
+            </div>
+
+            <form action="/api/bot/status" method="POST">
+                <input type="hidden" name="guild_id" value="{{ guild_id }}">
+
+                <!-- Status Selection -->
+                <div style="margin-bottom: 1.5rem;">
+                    <label
+                        style="display: block; font-size: 0.9rem; font-weight: 700; margin-bottom: 8px; color: var(--text-secondary);">
+                        <i class="fa-solid fa-signal"></i> الحالة
+                    </label>
+                    <div style="position: relative;">
+                        <select name="custom_status"
+                            style="background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); border-radius: 12px; padding: 12px 15px; width: 100%; color: white; cursor: pointer; appearance: none;">
+                            <option value="online" {{ 'selected' if custom_status=='online' }}>🟢 Online - متصل</option>
+                            <option value="idle" {{ 'selected' if custom_status=='idle' }}>🟡 Idle - خامل</option>
+                            <option value="dnd" {{ 'selected' if custom_status=='dnd' }}>🔴 Do Not Disturb - مشغول
+                            </option>
+                            <option value="invisible" {{ 'selected' if custom_status=='invisible' }}>⚫ Invisible - غير
+                                مرئي</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down"
+                            style="position: absolute; left: 15px; top: 15px; pointer-events: none; color: var(--text-secondary);"></i>
+                    </div>
+                </div>
+
+                <!-- Activity Type Selection -->
+                <div style="margin-bottom: 1.5rem;">
+                    <label
+                        style="display: block; font-size: 0.9rem; font-weight: 700; margin-bottom: 8px; color: var(--text-secondary);">
+                        <i class="fa-solid fa-gamepad"></i> نوع النشاط
+                    </label>
+                    <div style="position: relative;">
+                        <select name="activity_type"
+                            style="background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); border-radius: 12px; padding: 12px 15px; width: 100%; color: white; cursor: pointer; appearance: none;">
+                            <option value="playing" {{ 'selected' if activity_type=='playing' }}>🎮 Playing - يلعب
+                            </option>
+                            <option value="watching" {{ 'selected' if activity_type=='watching' }}>👀 Watching - يشاهد
+                            </option>
+                            <option value="listening" {{ 'selected' if activity_type=='listening' }}>🎵 Listening -
+                                يستمع</option>
+                            <option value="streaming" {{ 'selected' if activity_type=='streaming' }}>📡 Streaming - بث
+                                مباشر</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down"
+                            style="position: absolute; left: 15px; top: 15px; pointer-events: none; color: var(--text-secondary);"></i>
+                    </div>
+                </div>
+
+                <!-- Activity Text -->
+                <div style="margin-bottom: 1.5rem;">
+                    <label
+                        style="display: block; font-size: 0.9rem; font-weight: 700; margin-bottom: 8px; color: var(--text-secondary);">
+                        <i class="fa-solid fa-message"></i> نص النشاط
+                    </label>
+                    <input type="text" name="activity_text" value="{{ activity_text or '' }}" maxlength="128"
+                        style="background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); border-radius: 12px; padding: 12px 15px; width: 100%; color: white; transition: all 0.3s;"
+                        placeholder="مثال: !help | السيرفر">
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <i class="fa-solid fa-save"></i> حفظ التغييرات
+                </button>
+            </form>
+
+            <p
+                style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.05);">
+                <i class="fa-solid fa-info-circle"></i> سيتم تطبيق التغييرات فوراً على البوت في جميع السيرفرات.
+            </p>
+        </div>
+
+
+        <!-- Whitelist Section -->
+        <div class="glass-card">
+            <div
+                style="display: flex; align-items: center; gap: 12px; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                <i class="fa-solid fa-user-shield" style="color: var(--accent-secondary); font-size: 1.3rem;"></i>
+                <h3 style="font-size: 1.2rem; font-weight: 800;">صلاحيات الوصول (Whitelist)</h3>
+            </div>
+
+            <form action="/api/whitelist/add" method="POST" style="margin-bottom: 1.5rem;">
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" name="user_id" placeholder="أدخل أيدي المستخدم (User ID)" required
+                        style="background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); border-radius: 12px; padding: 12px 15px; flex: 1; color: white; transition: all 0.3s;">
+                    <button type="submit" class="btn btn-outline" style="white-space: nowrap;">
+                        <i class="fa-solid fa-plus"></i> إضافة
+                    </button>
+                </div>
+            </form>
+
+            <div
+                style="display: flex; flex-direction: column; gap: 0.75rem; max-height: 250px; overflow-y: auto; padding-left: 5px;">
+                {% for user in whitelisted_users %}
+                <div
+                    style="display: flex; align-items: center; justify-content: space-between; padding: 10px 15px; background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); border-radius: 12px;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div
+                            style="width: 32px; height: 32px; background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 800; color: white;">
+                            {{ user.name[0] }}
+                        </div>
+                        <div>
+                            <p style="font-size: 0.9rem; font-weight: 700;">{{ user.name }}</p>
+                            <p style="font-size: 0.75rem; color: var(--text-secondary); font-family: monospace;">{{
+                                user.id }}</p>
+                        </div>
+                    </div>
+                    {% if user.id|string != session.get('user_id')|string %}
+                    <form action="/api/whitelist/delete" method="POST">
+                        <input type="hidden" name="user_id" value="{{ user.id }}">
+                        <button type="submit"
+                            style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); color: var(--danger); width: 32px; height: 32px; border-radius: 8px; cursor: pointer; transition: all 0.2s;"
+                            onclick="return confirm('هل أنت متأكد؟')">
+                            <i class="fa-solid fa-trash-can" style="font-size: 0.8rem;"></i>
+                        </button>
+                    </form>
+                    {% else %}
+                    <span
+                        style="font-size: 0.7rem; background: rgba(139, 92, 246, 0.1); color: var(--accent-primary); border: 1px solid rgba(139, 92, 246, 0.3); padding: 2px 8px; border-radius: 6px; font-weight: 700;">أنت</span>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Cogs Section -->
+        <div class="glass-card" style="grid-column: 1 / -1;">
+            <div
+                style="display: flex; align-items: center; gap: 12px; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                <i class="fa-solid fa-shapes" style="color: var(--success); font-size: 1.3rem;"></i>
+                <h3 style="font-size: 1.2rem; font-weight: 800;">تفعيل الأقسام (Modules)</h3>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem;">
+                {% for cog in cogs %}
+                <div
+                    style="padding: 1.2rem; background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); border-radius: 16px; display: flex; align-items: center; justify-content: space-between; transition: all 0.3s;">
+                    <div style="display: flex; gap: 15px; align-items: center;">
+                        <div
+                            style="width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center;">
+                            {% if cog.name == 'moderation' %}<i class="fa-solid fa-gavel" style="color: #6366f1;"></i>
+                            {% elif cog.name == 'leveling' %}<i class="fa-solid fa-chart-line"
+                                style="color: #ec4899;"></i>
+                            {% elif cog.name == 'tickets' %}<i class="fa-solid fa-ticket" style="color: #10b981;"></i>
+                            {% elif cog.name == 'utility' %}<i class="fa-solid fa-wrench" style="color: #f59e0b;"></i>
+                            {% elif cog.name == 'music' %}<i class="fa-solid fa-music" style="color: #8b5cf6;"></i>
+                            {% elif cog.name == 'games' %}<i class="fa-solid fa-gamepad" style="color: #06b6d4;"></i>
+                            {% else %}<i class="fa-solid fa-box" style="color: var(--text-secondary);"></i>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <h4 style="font-size: 1rem; font-weight: 700; margin-bottom: 2px;">{{ cog.name.capitalize()
+                                }}</h4>
+                            <p style="font-size: 0.8rem; color: var(--text-secondary);">{{ cog.description }}</p>
+                        </div>
+                    </div>
+
+                    <form action="/api/cogs" method="POST">
+                        <input type="hidden" name="guild_id" value="{{ guild_id }}">
+                        <input type="hidden" name="cog_name" value="{{ cog.name }}">
+                        <input type="hidden" name="action" value="{{ 'disable' if cog.enabled else 'enable' }}">
+                        <button type="submit"
+                            style="padding: 6px 16px; border-radius: 50px; border: 1px solid {{ 'var(--success)' if cog.enabled else 'var(--glass-border)' }}; background: {{ 'rgba(16, 185, 129, 0.1)' if cog.enabled else 'transparent' }}; color: {{ 'var(--success)' if cog.enabled else 'var(--text-secondary)' }}; cursor: pointer; font-weight: 700; font-size: 0.85rem; transition: all 0.3s;">
+                            {{ 'نشط' if cog.enabled else 'معطل' }}
+                        </button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    input:focus {
+        outline: none;
+        border-color: var(--accent-primary) !important;
+        background: rgba(0, 0, 0, 0.3) !important;
+    }
+
+    .glass-card div::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    .glass-card div::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+    }
+
+    @media (max-width: 768px) {
+        div[style*="grid-template-columns: repeat(auto-fit, minmax(400px, 1fr))"] {
+            grid-template-columns: 1fr !important;
+        }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block breadcrumb %}
+<i class="fa-solid fa-wand-magic-sparkles"></i> تخصيص البوت
+{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <!-- Premium Check -->
+    {% if not is_premium %}
+    <div class="glass-card" style="text-align: center; padding: 3rem; margin-bottom: 2rem;">
+        <i class="fa-solid fa-lock"
+            style="font-size: 4rem; color: var(--warning); margin-bottom: 1rem; opacity: 0.5;"></i>
+        <h2 style="margin-bottom: 1rem; color: var(--warning);">هذه الميزة متاحة للبريميوم فقط!</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 2rem;">
+            قم بترقية سيرفرك للبريميوم للوصول إلى ميزات التخصيص المتقدمة
+        </p>
+        <a href="/premium" class="btn btn-primary">
+            <i class="fa-solid fa-crown"></i> عرض خطط البريميوم
+        </a>
+    </div>
+    {% else %}
+
+    <!-- Server Selector -->
+    <div class="glass-card" style="margin-bottom: 2rem;">
+        <h3 style="margin-bottom: 1rem;"><i class="fa-solid fa-server"></i> اختر السيرفر</h3>
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            {% for guild in guilds %}
+            <a href="/premium/customize/{{ guild.id }}"
+                class="btn {% if guild.id == guild_id %}btn-primary{% else %}btn-outline{% endif %}">
+                {% if guild.icon %}
+                <img src="{{ guild.icon }}" style="width: 20px; height: 20px; border-radius: 50%;">
+                {% endif %}
+                {{ guild.name }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 1.5rem;">
+
+        <!-- Bot Nickname -->
+        <div class="glass-card">
+            <h3 style="margin-bottom: 1.5rem;"><i class="fa-solid fa-robot"></i> اسم البوت في السيرفر</h3>
+
+            <form method="POST" action="/api/premium/bot/profile">
+                <input type="hidden" name="guild_id" value="{{ guild_id }}">
+
+                <div style="margin-bottom: 1.5rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">الاسم المخصص
+                        (Nickname)</label>
+                    <input type="text" name="custom_name" value="{{ custom_name or '' }}"
+                        placeholder="اسم البوت في هذا السيرفر..." style="width: 100%; padding: 0.75rem; border-radius: 12px; border: 1px solid var(--glass-border); 
+                                  background: rgba(255,255,255,0.05); color: white; font-family: inherit;">
+                    <small style="color: var(--text-secondary); font-size: 0.85rem;">سيظهر هذا الاسم فقط في هذا
+                        السيرفر</small>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <i class="fa-solid fa-save"></i> حفظ التغييرات
+                </button>
+            </form>
+        </div>
+
+
+
+        <!-- Custom Prefix -->
+        <div class="glass-card">
+            <h3 style="margin-bottom: 1.5rem;"><i class="fa-solid fa-hashtag"></i> البادئة المخصصة</h3>
+
+            <form method="POST" action="/api/premium/bot/prefix">
+                <input type="hidden" name="guild_id" value="{{ guild_id }}">
+
+                <div style="margin-bottom: 1.5rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">البادئة</label>
+                    <input type="text" name="custom_prefix" value="{{ custom_prefix or '!' }}" placeholder="!"
+                        maxlength="5"
+                        style="width: 100%; padding: 0.75rem; border-radius: 12px; border: 1px solid var(--glass-border); 
+                                  background: rgba(255,255,255,0.05); color: white; font-family: inherit; font-size: 1.5rem; text-align: center;">
+                    <small style="color: var(--text-secondary); font-size: 0.85rem;">الحد الأقصى 5 أحرف</small>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <i class="fa-solid fa-save"></i> حفظ البادئة
+                </button>
+            </form>
+        </div>
+
+        <!-- Reset to Default -->
+        <div class="glass-card">
+            <h3 style="margin-bottom: 1.5rem;"><i class="fa-solid fa-rotate-left"></i> إعادة تعيين</h3>
+
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                إعادة جميع الإعدادات إلى الوضع الافتراضي
+            </p>
+
+            <form method="POST" action="/api/premium/bot/reset"
+                onsubmit="return confirm('هل أنت متأكد من إعادة التعيين؟');">
+                <input type="hidden" name="guild_id" value="{{ guild_id }}">
+                <button type="submit" class="btn btn-outline"
+                    style="width: 100%; border-color: var(--danger); color: var(--danger);">
+                    <i class="fa-solid fa-trash-restore"></i> إعادة تعيين الكل
+                </button>
+            </form>
+        </div>
+
+    </div>
+
+    <!-- Info Box -->
+    <div class="glass-card" style="margin-top: 2rem;">
+        <h4 style="margin-bottom: 1rem;"><i class="fa-solid fa-info-circle"></i> ملاحظات مهمة</h4>
+        <ul style="list-style: none; padding: 0; color: var(--text-secondary);">
+            <li style="margin-bottom: 0.5rem;">
+                <i class="fa-solid fa-info-circle" style="color: var(--accent-primary);"></i>
+                اسم البوت يتغير فقط في هذا السيرفر (Nickname)
+            </li>
+            <li style="margin-bottom: 0.5rem;">
+                <i class="fa-solid fa-info-circle" style="color: var(--accent-primary);"></i>
+                الاسم الأصلي للبوت يبقى كما هو في السيرفرات الأخرى
+            </li>
+            <li style="margin-bottom: 0.5rem;">
+                <i class="fa-solid fa-globe" style="color: var(--text-secondary);"></i>
+                الحالة والنشاط موحدة لجميع السيرفرات (قيد من Discord)
+            </li>
+            <li>
+                <i class="fa-solid fa-check" style="color: var(--success);"></i>
+                يمكنك إعادة التعيين في أي وقت
+            </li>
+        </ul>
+    </div>
+
+    {% endif %}
+</div>
+
+<style>
+    input:focus,
+    select:focus {
+        outline: none;
+        border-color: var(--accent-primary);
+        box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+    }
+</style>
+{% endblock %}

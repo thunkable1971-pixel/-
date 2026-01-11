@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block breadcrumb %}
+<i class="fa-solid fa-crown"></i> إدارة البريميوم
+{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <!-- Premium Status Card -->
+    <div class="glass-card" style="margin-bottom: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <div>
+                <h2 style="margin-bottom: 0.5rem; display: flex; align-items: center; gap: 10px;">
+                    <i class="fa-solid fa-crown" style="color: #fbbf24;"></i> حالة البريميوم
+                </h2>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                    إدارة اشتراكات البريميوم للسيرفرات
+                </p>
+            </div>
+            {% if is_premium %}
+            <div style="font-size: 3rem;">
+                <i class="fa-solid fa-badge-check" style="color: #fbbf24;"></i>
+            </div>
+            {% else %}
+            <div style="font-size: 3rem;">
+                <i class="fa-solid fa-lock" style="color: var(--text-secondary); opacity: 0.3;"></i>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if is_premium %}
+        <!-- Active Premium -->
+        <div style="background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.3); 
+                    border-radius: 12px; padding: 1.5rem;">
+            <h3 style="color: #fbbf24; margin-bottom: 1rem;">
+                <i class="fa-solid fa-check-circle"></i> البريميوم مفعل!
+            </h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                <div>
+                    <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 0.25rem;">تاريخ البداية
+                    </p>
+                    <p style="font-weight: 700; font-size: 1.1rem;">{{ start_date }}</p>
+                </div>
+                <div>
+                    <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 0.25rem;">تاريخ الانتهاء
+                    </p>
+                    <p style="font-weight: 700; font-size: 1.1rem;">{{ end_date }}</p>
+                </div>
+                <div>
+                    <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 0.25rem;">الأيام المتبقية
+                    </p>
+                    <p style="font-weight: 700; font-size: 1.1rem; color: #fbbf24;">{{ days_remaining }} يوم</p>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <!-- No Premium -->
+        <div style="text-align: center; padding: 2rem;">
+            <i class="fa-solid fa-crown"
+                style="font-size: 4rem; color: var(--text-secondary); opacity: 0.2; margin-bottom: 1rem;"></i>
+            <h3 style="color: var(--text-secondary); margin-bottom: 0.5rem;">لا يوجد اشتراك بريميوم نشط</h3>
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                تواصل مع مالك البوت لتفعيل البريميوم
+            </p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Premium Features -->
+    <div class="glass-card">
+        <h2 style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px;">
+            <i class="fa-solid fa-sparkles"></i> مميزات البريميوم
+        </h2>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+            <!-- Feature 1 -->
+            <div style="background: rgba(139, 92, 246, 0.1); border: 1px solid rgba(139, 92, 246, 0.3); 
+                        border-radius: 12px; padding: 1.5rem;">
+                <i class="fa-solid fa-bolt"
+                    style="font-size: 2rem; color: var(--accent-primary); margin-bottom: 1rem;"></i>
+                <h4 style="margin-bottom: 0.5rem;">أداء محسّن</h4>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                    استجابة أسرع وأولوية في معالجة الأوامر
+                </p>
+            </div>
+
+            <!-- Feature 2 -->
+            <div style="background: rgba(139, 92, 246, 0.1); border: 1px solid rgba(139, 92, 246, 0.3); 
+                        border-radius: 12px; padding: 1.5rem;">
+                <i class="fa-solid fa-palette"
+                    style="font-size: 2rem; color: var(--accent-primary); margin-bottom: 1rem;"></i>
+                <h4 style="margin-bottom: 0.5rem;">تخصيص كامل</h4>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                    تغيير اسم وصورة البوت حسب رغبتك
+                </p>
+            </div>
+
+            <!-- Feature 3 -->
+            <div style="background: rgba(139, 92, 246, 0.1); border: 1px solid rgba(139, 92, 246, 0.3); 
+                        border-radius: 12px; padding: 1.5rem;">
+                <i class="fa-solid fa-shield-halved"
+                    style="font-size: 2rem; color: var(--accent-primary); margin-bottom: 1rem;"></i>
+                <h4 style="margin-bottom: 0.5rem;">حماية متقدمة</h4>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                    أدوات حماية إضافية وفلاتر ذكية
+                </p>
+            </div>
+
+            <!-- Feature 4 -->
+            <div style="background: rgba(139, 92, 246, 0.1); border: 1px solid rgba(139, 92, 246, 0.3); 
+                        border-radius: 12px; padding: 1.5rem;">
+                <i class="fa-solid fa-headset"
+                    style="font-size: 2rem; color: var(--accent-primary); margin-bottom: 1rem;"></i>
+                <h4 style="margin-bottom: 0.5rem;">دعم مميز</h4>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                    أولوية في الدعم الفني والمساعدة
+                </p>
+            </div>
+        </div>
+
+        <!-- Contact Info -->
+        <div style="margin-top: 2rem; padding: 1rem; background: rgba(99, 102, 241, 0.1); 
+                    border: 1px solid rgba(99, 102, 241, 0.3); border-radius: 12px; text-align: center;">
+            <p style="color: var(--text-secondary);">
+                <i class="fa-solid fa-info-circle"></i>
+                للحصول على البريميوم أو تجديد الاشتراك، تواصل مع مالك البوت
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

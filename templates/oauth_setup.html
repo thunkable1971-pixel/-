@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+
+{% block breadcrumb %}إعداد OAuth{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <div class="glass-card" style="margin-bottom: 2rem;">
+        <h1
+            style="font-size: 2rem; margin-bottom: 1rem; background: linear-gradient(to left, #fff, #94a3b8); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+            🔐 إعداد OAuth للوصول العالمي
+        </h1>
+        <p style="color: var(--text-secondary); font-size: 1.1rem;">
+            لتمكين تسجيل الدخول عبر روابط Cloudflare Tunnel، يجب تحديث Discord OAuth Redirect URIs
+        </p>
+    </div>
+
+    {% if free_bot.cloudflare_url and not free_bot.cloudflare_url.startswith('Check') %}
+    <!-- Free Bot Section -->
+    <div class="glass-card" style="margin-bottom: 2rem;">
+        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+            <div
+                style="width: 50px; height: 50px; border-radius: 12px; background: linear-gradient(135deg, #10b981, #059669); display: flex; align-items: center; justify-content: center;">
+                <i class="fa-solid fa-robot" style="font-size: 1.5rem; color: white;"></i>
+            </div>
+            <div>
+                <h2 style="font-size: 1.5rem; margin-bottom: 0.25rem;">🆓 Free Bot</h2>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">Application ID: {{ free_bot.client_id }}</p>
+            </div>
+        </div>
+
+        <div
+            style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 12px; padding: 1rem; margin-bottom: 1rem;">
+            <p style="font-weight: 600; margin-bottom: 0.5rem; color: #10b981;">🌐 رابط Cloudflare الحالي:</p>
+            <div
+                style="background: rgba(0,0,0,0.3); padding: 0.75rem; border-radius: 8px; font-family: monospace; word-break: break-all;">
+                <a href="{{ free_bot.cloudflare_url }}" target="_blank" style="color: #10b981; text-decoration: none;">
+                    {{ free_bot.cloudflare_url }}
+                </a>
+            </div>
+        </div>
+
+        <div
+            style="background: rgba(139, 92, 246, 0.1); border: 1px solid rgba(139, 92, 246, 0.3); border-radius: 12px; padding: 1.5rem;">
+            <h3 style="font-size: 1.2rem; margin-bottom: 1rem; color: var(--accent-primary);">
+                📋 Redirect URIs المطلوبة
+            </h3>
+
+            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                <div
+                    style="background: rgba(0,0,0,0.3); padding: 0.75rem; border-radius: 8px; font-family: monospace; font-size: 0.9rem; position: relative;">
+                    <code style="color: var(--text-primary);">http://localhost:5000/callback</code>
+                    <button onclick="copyToClipboard('http://localhost:5000/callback')"
+                        style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); background: var(--accent-primary); border: none; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; color: white;">
+                        <i class="fa-solid fa-copy"></i> نسخ
+                    </button>
+                </div>
+
+                <div
+                    style="background: rgba(0,0,0,0.3); padding: 0.75rem; border-radius: 8px; font-family: monospace; font-size: 0.9rem; position: relative;">
+                    <code style="color: var(--text-primary);">http://127.0.0.1:5000/callback</code>
+                    <button onclick="copyToClipboard('http://127.0.0.1:5000/callback')"
+                        style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); background: var(--accent-primary); border: none; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; color: white;">
+                        <i class="fa-solid fa-copy"></i> نسخ
+                    </button>
+                </div>
+
+                <div
+                    style="background: rgba(0,0,0,0.3); padding: 0.75rem; border-radius: 8px; font-family: monospace; font-size: 0.9rem; position: relative;">
+                    <code style="color: #10b981;">{{ free_bot.callback_url }}</code>
+                    <button onclick="copyToClipboard('{{ free_bot.callback_url }}')"
+                        style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); background: #10b981; border: none; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; color: white;">
+                        <i class="fa-solid fa-copy"></i> نسخ
+                    </button>
+                </div>
+            </div>
+
+            {% if free_bot.portal_link %}
+            <div style="margin-top: 1.5rem;">
+                <a href="{{ free_bot.portal_link }}" target="_blank" class="btn btn-primary"
+                    style="width: 100%; justify-content: center;">
+                    <i class="fa-solid fa-external-link-alt"></i>
+                    فتح Discord Developer Portal
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if premium_bot.cloudflare_url and not premium_bot.cloudflare_url.startswith('Check') %}
+    <!-- Premium Bot Section -->
+    <div class="glass-card" style="margin-bottom: 2rem;">
+        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+            <div
+                style="width: 50px; height: 50px; border-radius: 12px; background: linear-gradient(135deg, #fbbf24, #f59e0b); display: flex; align-items: center; justify-content: center;">
+                <i class="fa-solid fa-crown" style="font-size: 1.5rem; color: white;"></i>
+            </div>
+            <div>
+                <h2 style="font-size: 1.5rem; margin-bottom: 0.25rem;">👑 Premium Bot</h2>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">Application ID: {{ premium_bot.client_id }}
+                </p>
+            </div>
+        </div>
+
+        <div
+            style="background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.3); border-radius: 12px; padding: 1rem; margin-bottom: 1rem;">
+            <p style="font-weight: 600; margin-bottom: 0.5rem; color: #fbbf24;">🌐 رابط Cloudflare الحالي:</p>
+            <div
+                style="background: rgba(0,0,0,0.3); padding: 0.75rem; border-radius: 8px; font-family: monospace; word-break: break-all;">
+                <a href="{{ premium_bot.cloudflare_url }}" target="_blank"
+                    style="color: #fbbf24; text-decoration: none;">
+                    {{ premium_bot.cloudflare_url }}
+                </a>
+            </div>
+        </div>
+
+        <div
+            style="background: rgba(139, 92, 246, 0.1); border: 1px solid rgba(139, 92, 246, 0.3); border-radius: 12px; padding: 1.5rem;">
+            <h3 style="font-size: 1.2rem; margin-bottom: 1rem; color: var(--accent-primary);">
+                📋 Redirect URIs المطلوبة
+            </h3>
+
+            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                <div
+                    style="background: rgba(0,0,0,0.3); padding: 0.75rem; border-radius: 8px; font-family: monospace; font-size: 0.9rem; position: relative;">
+                    <code style="color: var(--text-primary);">http://localhost:5001/callback</code>
+                    <button onclick="copyToClipboard('http://localhost:5001/callback')"
+                        style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); background: var(--accent-primary); border: none; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; color: white;">
+                        <i class="fa-solid fa-copy"></i> نسخ
+                    </button>
+                </div>
+
+                <div
+                    style="background: rgba(0,0,0,0.3); padding: 0.75rem; border-radius: 8px; font-family: monospace; font-size: 0.9rem; position: relative;">
+                    <code style="color: var(--text-primary);">http://127.0.0.1:5001/callback</code>
+                    <button onclick="copyToClipboard('http://127.0.0.1:5001/callback')"
+                        style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); background: var(--accent-primary); border: none; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; color: white;">
+                        <i class="fa-solid fa-copy"></i> نسخ
+                    </button>
+                </div>
+
+                <div
+                    style="background: rgba(0,0,0,0.3); padding: 0.75rem; border-radius: 8px; font-family: monospace; font-size: 0.9rem; position: relative;">
+                    <code style="color: #fbbf24;">{{ premium_bot.callback_url }}</code>
+                    <button onclick="copyToClipboard('{{ premium_bot.callback_url }}')"
+                        style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); background: #fbbf24; border: none; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; color: white;">
+                        <i class="fa-solid fa-copy"></i> نسخ
+                    </button>
+                </div>
+            </div>
+
+            {% if premium_bot.portal_link %}
+            <div style="margin-top: 1.5rem;">
+                <a href="{{ premium_bot.portal_link }}" target="_blank" class="btn btn-primary"
+                    style="width: 100%; justify-content: center; background: linear-gradient(135deg, #fbbf24, #f59e0b);">
+                    <i class="fa-solid fa-external-link-alt"></i>
+                    فتح Discord Developer Portal
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Instructions -->
+    <div class="glass-card">
+        <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem;">📖 خطوات التحديث</h2>
+
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+            <div style="display: flex; gap: 1rem;">
+                <div
+                    style="width: 40px; height: 40px; border-radius: 50%; background: var(--accent-primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 700;">
+                    1</div>
+                <div>
+                    <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">افتح Discord Developer Portal</h3>
+                    <p style="color: var(--text-secondary);">اذهب إلى <a
+                            href="https://discord.com/developers/applications" target="_blank"
+                            style="color: var(--accent-primary);">discord.com/developers/applications</a></p>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 1rem;">
+                <div
+                    style="width: 40px; height: 40px; border-radius: 50%; background: var(--accent-primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 700;">
+                    2</div>
+                <div>
+                    <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">اختر التطبيق</h3>
+                    <p style="color: var(--text-secondary);">اختر Free Bot أو Premium Bot من القائمة</p>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 1rem;">
+                <div
+                    style="width: 40px; height: 40px; border-radius: 50%; background: var(--accent-primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 700;">
+                    3</div>
+                <div>
+                    <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">اذهب إلى OAuth2 → Redirects</h3>
+                    <p style="color: var(--text-secondary);">من القائمة الجانبية، اختر OAuth2 ثم Redirects</p>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 1rem;">
+                <div
+                    style="width: 40px; height: 40px; border-radius: 50%; background: var(--accent-primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 700;">
+                    4</div>
+                <div>
+                    <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">أضف الروابط</h3>
+                    <p style="color: var(--text-secondary);">اضغط "Add Redirect" وألصق كل رابط من الروابط أعلاه (استخدم
+                        زر النسخ)</p>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 1rem;">
+                <div
+                    style="width: 40px; height: 40px; border-radius: 50%; background: var(--accent-primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 700;">
+                    5</div>
+                <div>
+                    <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">احفظ التغييرات</h3>
+                    <p style="color: var(--text-secondary);">اضغط "Save Changes" في أسفل الصفحة</p>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 1rem;">
+                <div
+                    style="width: 40px; height: 40px; border-radius: 50%; background: #10b981; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 700;">
+                    ✓</div>
+                <div>
+                    <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">جرب تسجيل الدخول</h3>
+                    <p style="color: var(--text-secondary);">افتح رابط Cloudflare وجرب تسجيل الدخول</p>
+                </div>
+            </div>
+        </div>
+
+        <div
+            style="margin-top: 2rem; padding: 1rem; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 12px;">
+            <p style="font-weight: 600; margin-bottom: 0.5rem; color: #f59e0b;">
+                <i class="fa-solid fa-triangle-exclamation"></i> ملاحظة مهمة
+            </p>
+            <p style="color: var(--text-secondary); font-size: 0.95rem;">
+                روابط Cloudflare Tunnel المجانية تتغير عند كل إعادة تشغيل. ستحتاج لتحديث Discord OAuth في كل مرة. للحصول
+                على رابط ثابت، استخدم Cloudflare Named Tunnel أو ngrok مع حساب مدفوع.
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+    function copyToClipboard(text) {
+        navigator.clipboard.writeText(text).then(() => {
+            // Show success message
+            const toast = document.createElement('div');
+            toast.style.cssText = 'position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #10b981; color: white; padding: 1rem 2rem; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); z-index: 9999; animation: slideDown 0.3s ease;';
+            toast.innerHTML = '<i class="fa-solid fa-check-circle"></i> تم النسخ!';
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'slideUp 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 2000);
+        });
+    }
+</script>
+
+<style>
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateX(-50%) translateY(-20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        to {
+            opacity: 0;
+            transform: translateX(-50%) translateY(-20px);
+        }
+    }
+</style>
+{% endblock %}

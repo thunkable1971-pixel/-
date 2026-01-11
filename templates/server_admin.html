@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة {{ guild.name }} - FALCON BOT</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .admin-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .server-icon-large {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+        }
+
+        .server-icon-large img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+        }
+
+        .admin-sections {
+            display: grid;
+            gap: 25px;
+        }
+
+        .admin-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .commands-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .command-item {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .command-name {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: #10b981;
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(26px);
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">🦅 FALCON BOT</a>
+            <div class="nav-links">
+                <a href="/servers">سيرفراتي</a>
+                <a href="/server/{{ guild.id }}">عرض السيرفر</a>
+                <a href="/server/{{ guild.id }}/admin" class="active">إدارة</a>
+                <a href="/logout">تسجيل الخروج</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="admin-header">
+            <div class="server-icon-large">
+                {% if guild.icon %}
+                <img src="{{ guild.icon.url }}" alt="{{ guild.name }}">
+                {% else %}
+                {{ guild.name[0] }}
+                {% endif %}
+            </div>
+            <h1>⚙️ إدارة {{ guild.name }}</h1>
+            <p>لوحة تحكم مخصصة لإدارة البوت في هذا السيرفر</p>
+        </div>
+
+        <div class="admin-sections">
+            <!-- Bot Settings -->
+            <div class="admin-section">
+                <div class="section-title">
+                    🤖 إعدادات البوت
+                </div>
+                <form action="/api/prefix" method="POST">
+                    <input type="hidden" name="guild_id" value="{{ guild.id }}">
+                    <div class="form-group">
+                        <label>البادئة (Prefix)</label>
+                        <input type="text" name="prefix" value="{{ prefix }}" maxlength="5">
+                    </div>
+                    <button type="submit" class="btn btn-primary">💾 حفظ</button>
+                </form>
+            </div>
+
+            <!-- Custom Commands -->
+            <div class="admin-section">
+                <div class="section-title">
+                    📝 الأوامر المخصصة
+                </div>
+                {% if custom_commands %}
+                <div class="commands-list">
+                    {% for cmd in custom_commands %}
+                    <div class="command-item">
+                        <div>
+                            <div class="command-name">{{ prefix }}{{ cmd.name }}</div>
+                            <div style="color: #666; font-size: 14px;">{{ cmd.response[:50] }}...</div>
+                        </div>
+                        <form action="/api/commands/delete" method="POST" style="display: inline;">
+                            <input type="hidden" name="guild_id" value="{{ guild.id }}">
+                            <input type="hidden" name="command_id" value="{{ cmd.id }}">
+                            <button type="submit" class="btn btn-danger" style="padding: 8px 15px;">🗑️ حذف</button>
+                        </form>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p style="color: #666; text-align: center; padding: 20px;">لا توجد أوامر مخصصة</p>
+                {% endif %}
+                <a href="/commands/{{ guild.id }}" class="btn btn-success"
+                    style="margin-top: 15px; display: inline-block;">➕ إضافة أمر جديد</a>
+            </div>
+
+            <!-- Welcome Settings -->
+            <div class="admin-section">
+                <div class="section-title">
+                    👋 رسالة الترحيب
+                </div>
+                <form action="/api/welcome" method="POST">
+                    <input type="hidden" name="guild_id" value="{{ guild.id }}">
+                    <div class="form-group">
+                        <label>قناة الترحيب</label>
+                        <select name="welcome_channel">
+                            <option value="">-- اختر قناة --</option>
+                            {% for channel in guild.text_channels %}
+                            <option value="{{ channel.id }}" {% if welcome_channel==channel.id %}selected{% endif %}>
+                                # {{ channel.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>رسالة الترحيب</label>
+                        <textarea name="welcome_message" rows="4"
+                            placeholder="مرحباً {user}! نتمنى لك وقتاً ممتعاً في {server}">{{ welcome_message or '' }}</textarea>
+                        <small style="color: #666;">استخدم {user} للإشارة للعضو و {server} لاسم السيرفر</small>
+                    </div>
+                    <button type="submit" class="btn btn-primary">💾 حفظ</button>
+                </form>
+            </div>
+
+            <!-- Auto-Moderation -->
+            <div class="admin-section">
+                <div class="section-title">
+                    🛡️ الإشراف التلقائي
+                </div>
+                <form action="/api/automod" method="POST">
+                    <input type="hidden" name="guild_id" value="{{ guild.id }}">
+                    <div class="form-group" style="display: flex; justify-content: space-between; align-items: center;">
+                        <label style="margin: 0;">منع الروابط</label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" name="anti_links" value="1" {% if anti_links %}checked{% endif %}>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-primary">💾 حفظ</button>
+                </form>
+            </div>
+
+            <!-- Server Stats -->
+            <div class="admin-section">
+                <div class="section-title">
+                    📊 إحصائيات السيرفر
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">
+                    <div style="background: #f9fafb; padding: 20px; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 32px; font-weight: 600; color: #667eea;">{{ guild.member_count }}</div>
+                        <div style="color: #666;">الأعضاء</div>
+                    </div>
+                    <div style="background: #f9fafb; padding: 20px; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 32px; font-weight: 600; color: #10b981;">{{ guild.text_channels|length }}
+                        </div>
+                        <div style="color: #666;">القنوات النصية</div>
+                    </div>
+                    <div style="background: #f9fafb; padding: 20px; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 32px; font-weight: 600; color: #f59e0b;">{{ guild.voice_channels|length
+                            }}</div>
+                        <div style="color: #666;">القنوات الصوتية</div>
+                    </div>
+                    <div style="background: #f9fafb; padding: 20px; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 32px; font-weight: 600; color: #ef4444;">{{ guild.roles|length }}</div>
+                        <div style="color: #666;">الرتب</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

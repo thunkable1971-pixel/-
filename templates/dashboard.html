@@ -1,0 +1,275 @@
+{% extends 'base.html' %}
+
+{% block breadcrumb %}إحصائيات البوت{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <!-- Stats Grid -->
+    <div
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 2.5rem;">
+
+        <div class="glass-card"
+            style="display: flex; align-items: center; gap: 1.5rem; position: relative; overflow: hidden;">
+            <div
+                style="position: absolute; top: -10px; left: -10px; width: 60px; height: 60px; background: var(--accent-primary); opacity: 0.1; filter: blur(20px); border-radius: 50%;">
+            </div>
+            <div
+                style="width: 56px; height: 56px; background: rgba(139, 92, 246, 0.1); border-radius: 16px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(139, 92, 246, 0.2);">
+                <i class="fa-solid fa-server" style="font-size: 1.6rem; color: var(--accent-primary);"></i>
+            </div>
+            <div>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; font-weight: 700; margin-bottom: 4px;">
+                    السيرفرات</p>
+                <h2 style="font-size: 2.2rem; font-weight: 900; line-height: 1; font-family: 'Inter', sans-serif;">{{
+                    guild_count }}</h2>
+            </div>
+        </div>
+
+        <div class="glass-card"
+            style="display: flex; align-items: center; gap: 1.5rem; position: relative; overflow: hidden;">
+            <div
+                style="position: absolute; top: -10px; left: -10px; width: 60px; height: 60px; background: var(--accent-secondary); opacity: 0.1; filter: blur(20px); border-radius: 50%;">
+            </div>
+            <div
+                style="width: 56px; height: 56px; background: rgba(99, 102, 241, 0.1); border-radius: 16px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(99, 102, 241, 0.2);">
+                <i class="fa-solid fa-users" style="font-size: 1.6rem; color: var(--accent-secondary);"></i>
+            </div>
+            <div>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; font-weight: 700; margin-bottom: 4px;">
+                    المستخدمين</p>
+                <h2 style="font-size: 2.2rem; font-weight: 900; line-height: 1; font-family: 'Inter', sans-serif;">{{
+                    user_count }}</h2>
+            </div>
+        </div>
+
+        <div class="glass-card"
+            style="display: flex; align-items: center; gap: 1.5rem; position: relative; overflow: hidden;">
+            <div
+                style="position: absolute; top: -10px; left: -10px; width: 60px; height: 60px; background: var(--success); opacity: 0.1; filter: blur(20px); border-radius: 50%;">
+            </div>
+            <div
+                style="width: 56px; height: 56px; background: rgba(16, 185, 129, 0.1); border-radius: 16px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(16, 185, 129, 0.2);">
+                <i class="fa-solid fa-bolt-lightning" style="font-size: 1.6rem; color: var(--success);"></i>
+            </div>
+            <div>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; font-weight: 700; margin-bottom: 4px;">
+                    الاستجابة</p>
+                <h2 style="font-size: 2.2rem; font-weight: 900; line-height: 1; font-family: 'Inter', sans-serif;">{{
+                    ping }}<span style="font-size: 0.9rem; color: var(--text-secondary); margin-right: 4px;">ms</span>
+                </h2>
+            </div>
+        </div>
+
+    </div>
+
+    {% if no_access %}
+    <!-- No Access Message -->
+    <div class="glass-card" style="text-align: center; padding: 3rem;">
+        <i class="fa-solid fa-shield-exclamation"
+            style="font-size: 4rem; color: var(--warning); margin-bottom: 1.5rem; opacity: 0.5;"></i>
+        <h2 style="margin-bottom: 1rem; color: var(--warning);">لا يمكنك الوصول لأي سيرفر</h2>
+        <p
+            style="color: var(--text-secondary); font-size: 1.1rem; margin-bottom: 2rem; max-width: 600px; margin-left: auto; margin-right: auto;">
+            للوصول إلى لوحة التحكم، يجب أن تكون:
+        </p>
+        <div style="max-width: 500px; margin: 0 auto; text-align: right;">
+            <div
+                style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem;">
+                <h4 style="margin-bottom: 1rem; display: flex; align-items: center; gap: 10px;">
+                    <i class="fa-solid fa-check-circle" style="color: var(--warning);"></i>
+                    المتطلبات:
+                </h4>
+                <ul style="list-style: none; padding: 0; margin: 0; text-align: right;">
+                    <li style="margin-bottom: 0.75rem; display: flex; align-items: start; gap: 10px;">
+                        <i class="fa-solid fa-1" style="color: var(--warning); margin-top: 4px;"></i>
+                        <span>عضواً في سيرفر يحتوي على البوت</span>
+                    </li>
+                    <li style="margin-bottom: 0.75rem; display: flex; align-items: start; gap: 10px;">
+                        <i class="fa-solid fa-2" style="color: var(--warning); margin-top: 4px;"></i>
+                        <span>لديك صلاحية <strong>Administrator</strong> أو <strong>Manage Server</strong></span>
+                    </li>
+                </ul>
+            </div>
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                إذا كنت تعتقد أن هذا خطأ، تواصل مع مالك السيرفر لمنحك الصلاحيات المطلوبة.
+            </p>
+        </div>
+    </div>
+    {% else %}
+    <div style="display: grid; grid-template-columns: 1.8fr 1.2fr; gap: 1.5rem; align-items: start;">
+
+        <!-- Send Message Card -->
+        <div class="glass-card">
+            <div
+                style="display: flex; align-items: center; gap: 12px; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                <i class="fa-solid fa-paper-plane" style="color: var(--accent-primary); font-size: 1.3rem;"></i>
+                <h3 style="font-size: 1.2rem; font-weight: 800;">إرسال رسالة متطورة</h3>
+            </div>
+
+            <form action="/send_message" method="post" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                <!-- Recipient Type Toggle -->
+                <div
+                    style="display: flex; background: rgba(0,0,0,0.3); padding: 5px; border-radius: 12px; border: 1px solid var(--glass-border);">
+                    <button type="button" id="toggle-channel" class="type-toggle active"
+                        onclick="setMessageType('channel')"
+                        style="flex: 1; padding: 8px; border: none; border-radius: 8px; background: transparent; color: white; cursor: pointer; transition: all 0.3s; font-weight: 600;">
+                        <i class="fa-solid fa-hashtag"></i> قناة نصية
+                    </button>
+                    <button type="button" id="toggle-user" class="type-toggle" onclick="setMessageType('user')"
+                        style="flex: 1; padding: 8px; border: none; border-radius: 8px; background: transparent; color: white; cursor: pointer; transition: all 0.3s; font-weight: 600;">
+                        <i class="fa-solid fa-user"></i> رسالة خاصة (DM)
+                    </button>
+                </div>
+                <input type="hidden" name="recipient_type" id="recipient_type" value="channel">
+
+                <!-- Channel Selector -->
+                <div id="channel-selector-group">
+                    <label style="display: block; margin-bottom: 8px;">اختر القناة</label>
+                    <div style="position: relative;">
+                        <select name="recipient_id" id="channel_id_select"
+                            style="background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); border-radius: 12px; padding: 12px 15px 12px 40px; width: 100%; color: white; appearance: none; cursor: pointer;">
+                            {% for guild in guilds %}
+                            <optgroup label="{{ guild.name }}">
+                                {% for channel in guild.channels %}
+                                <option value="{{ channel.id }}"># {{ channel.name }}</option>
+                                {% endfor %}
+                            </optgroup>
+                            {% endfor %}
+                        </select>
+                        <i class="fa-solid fa-chevron-down"
+                            style="position: absolute; left: 15px; top: 15px; color: var(--text-secondary); pointer-events: none;"></i>
+                    </div>
+                </div>
+
+                <!-- User ID Input (Hidden by default) -->
+                <div id="user-id-group" style="display: none;">
+                    <label style="display: block; margin-bottom: 8px;">أيدي العضو (User ID)</label>
+                    <div style="position: relative;">
+                        <input type="text" id="user_id_input" placeholder="مثلاً: 123456789012345678"
+                            style="background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); border-radius: 12px; padding: 12px 15px 12px 40px; width: 100%; color: white;">
+                        <i class="fa-solid fa-id-card"
+                            style="position: absolute; left: 15px; top: 15px; color: var(--text-secondary);"></i>
+                    </div>
+                </div>
+
+                <div>
+                    <label style="display: block; margin-bottom: 8px;">محتوى الرسالة</label>
+                    <textarea name="message" rows="4" placeholder="اكتب رسالتك هنا..." required
+                        style="background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); border-radius: 12px; padding: 15px; width: 100%; color: white; resize: none; transition: all 0.3s;"></textarea>
+                </div>
+
+                <div style="text-align: left;">
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        <i class="fa-solid fa-paper-plane"></i> إرسال الرسالة
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Server List -->
+        <div class="glass-card">
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 1.5rem;">
+                <i class="fa-solid fa-layer-group" style="color: var(--accent-secondary); font-size: 1.3rem;"></i>
+                <h3 style="font-size: 1.2rem; font-weight: 800;">السيرفرات الحالية</h3>
+            </div>
+
+            <div
+                style="max-height: 400px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.75rem; padding-left: 5px;">
+                {% for guild in guilds %}
+                <div
+                    style="display: flex; align-items: center; gap: 12px; padding: 10px; background: rgba(255,255,255,0.02); border-radius: 12px; border: 1px solid var(--glass-border); transition: all 0.2s;">
+                    {% if guild.icon %}
+                    <img src="{{ guild.icon }}" alt="{{ guild.name }}"
+                        style="width: 42px; height: 42px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);">
+                    {% else %}
+                    <div
+                        style="width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg, #1e293b, #0f172a); border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--accent-primary);">
+                        {{ guild.name[0] }}
+                    </div>
+                    {% endif %}
+                    <div style="overflow: hidden;">
+                        <h4
+                            style="font-size: 0.95rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 2px;">
+                            {{ guild.name }}</h4>
+                        <p style="font-size: 0.8rem; color: var(--text-secondary);">{{ guild.member_count }} عضو</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    function setMessageType(type) {
+        const channelGroup = document.getElementById('channel-selector-group');
+        const userGroup = document.getElementById('user-id-group');
+        const typeInput = document.getElementById('recipient_type');
+        const channelSelect = document.getElementById('channel_id_select');
+        const userInput = document.getElementById('user_id_input');
+
+        const toggleChannel = document.getElementById('toggle-channel');
+        const toggleUser = document.getElementById('toggle-user');
+
+        typeInput.value = type;
+
+        if (type === 'channel') {
+            channelGroup.style.display = 'block';
+            userGroup.style.display = 'none';
+            channelSelect.setAttribute('name', 'recipient_id');
+            userInput.removeAttribute('name');
+
+            toggleChannel.classList.add('active');
+            toggleUser.classList.remove('active');
+            toggleChannel.style.background = 'var(--accent-primary)';
+            toggleUser.style.background = 'transparent';
+        } else {
+            channelGroup.style.display = 'none';
+            userGroup.style.display = 'block';
+            userInput.setAttribute('name', 'recipient_id');
+            channelSelect.removeAttribute('name');
+
+            toggleUser.classList.add('active');
+            toggleChannel.classList.remove('active');
+            toggleUser.style.background = 'var(--accent-primary)';
+            toggleChannel.style.background = 'transparent';
+        }
+    }
+
+    // Init background for active toggle
+    document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('toggle-channel').style.background = 'var(--accent-primary)';
+    });
+</script>
+
+<style>
+    /* Styling scrollbar for server list */
+    .glass-card div::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    .glass-card div::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .glass-card div::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+    }
+
+    input:focus,
+    textarea:focus {
+        outline: none;
+        border-color: var(--accent-primary) !important;
+        background: rgba(0, 0, 0, 0.3) !important;
+    }
+
+    @media (max-width: 1100px) {
+        div[style*="grid-template-columns: 1.8fr 1.2fr"] {
+            grid-template-columns: 1fr !important;
+        }
+    }
+</style>
+{% endblock %}

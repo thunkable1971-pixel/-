@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+
+{% block breadcrumb %}الأوامر المخصصة{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+
+    <!-- Server Selector -->
+    <div class="glass-card" style="margin-bottom: 1.5rem; padding: 1rem;">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                {% if current_guild and current_guild.icon %}
+                <img src="{{ current_guild.icon.url }}"
+                    style="width: 48px; height: 48px; border-radius: 12px; border: 2px solid var(--accent-primary);">
+                {% else %}
+                <div
+                    style="width: 48px; height: 48px; border-radius: 12px; background: var(--accent-primary); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.2rem;">
+                    {{ (current_guild.name if current_guild else "S")[0] }}
+                </div>
+                {% endif %}
+                <div>
+                    <h2 style="font-size: 1.2rem; font-weight: 800; margin: 0;">{{ current_guild.name if current_guild
+                        else "اختر سيرفر" }}</h2>
+                    <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0;">إدارة أوامر السيرفر: {{
+                        guild_id }}</p>
+                </div>
+            </div>
+
+            <div style="position: relative; min-width: 250px;">
+                <select onchange="window.location.href='/commands/' + this.value"
+                    style="background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); border-radius: 12px; padding: 10px 15px; width: 100%; color: white; cursor: pointer; appearance: none;">
+                    {% for g in guilds %}
+                    <option value="{{ g.id }}" {{ 'selected' if g.id|string==guild_id|string }}>{{ g.name }}</option>
+                    {% endfor %}
+                </select>
+                <i class="fa-solid fa-chevron-down"
+                    style="position: absolute; left: 15px; top: 15px; pointer-events: none; color: var(--text-secondary);"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div
+        style="display: flex; gap: 10px; margin-bottom: 2rem; background: rgba(255,255,255,0.03); padding: 5px; border-radius: 12px; border: 1px solid var(--glass-border); width: fit-content;">
+        <button onclick="switchTab('custom')" id="tab-custom" class="btn btn-outline"
+            style="border: none; padding: 10px 25px;">أوامر مخصصة</button>
+        <button onclick="switchTab('official')" id="tab-official" class="btn btn-outline"
+            style="border: none; padding: 10px 25px;">إعادة تسمية الأوامر الأساسية</button>
+    </div>
+
+    <!-- Section: Custom Commands (Existing functionality) -->
+    <div id="section-custom">
+        <div class="glass-card" style="margin-bottom: 2rem;">
+            <div
+                style="display: flex; align-items: center; gap: 12px; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                <i class="fa-solid fa-plus-circle" style="color: var(--accent-primary); font-size: 1.3rem;"></i>
+                <h3 style="font-size: 1.2rem; font-weight: 800;">إضافة أمر مخصص</h3>
+            </div>
+
+            <form action="/api/commands/add" method="POST">
+                <input type="hidden" name="guild_id" value="{{ guild_id }}">
+                <div style="display: grid; grid-template-columns: 1fr 2fr auto; gap: 1rem; align-items: end;">
+                    <div>
+                        <label
+                            style="display: block; margin-bottom: 8px; font-size: 0.9rem; color: var(--text-secondary);">اسم
+                            الأمر</label>
+                        <input type="text" name="command_name" placeholder="مثال: status" required
+                            style="background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); border-radius: 12px; padding: 12px 15px; width: 100%; color: white; transition: all 0.3s;">
+                    </div>
+                    <div>
+                        <label
+                            style="display: block; margin-bottom: 8px; font-size: 0.9rem; color: var(--text-secondary);">الرد
+                            التلقائي</label>
+                        <input type="text" name="response" placeholder="أهلاً بك {user} في سيرفرنا!" required
+                            style="background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); border-radius: 12px; padding: 12px 15px; width: 100%; color: white; transition: all 0.3s;">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="height: 48px;">
+                        <i class="fa-solid fa-plus"></i> إضافة
+                    </button>
+                </div>
+            </form>
+
+            <div style="margin-top: 1.5rem; display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                <span style="font-size: 0.85rem; color: var(--text-secondary); margin-left: 10px;">المتغيرات:</span>
+                <code
+                    style="background: rgba(139, 92, 246, 0.1); color: var(--accent-primary); padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; border: 1px solid rgba(139, 92, 246, 0.2);">{user}</code>
+                <code
+                    style="background: rgba(99, 102, 241, 0.1); color: var(--accent-secondary); padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; border: 1px solid rgba(99, 102, 241, 0.2);">{server}</code>
+                <code
+                    style="background: rgba(16, 185, 129, 0.1); color: var(--success); padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; border: 1px solid rgba(16, 185, 129, 0.2);">{channel}</code>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <div
+                style="display: flex; align-items: center; gap: 12px; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                <i class="fa-solid fa-list-check" style="color: var(--warning); font-size: 1.3rem;"></i>
+                <h3 style="font-size: 1.2rem; font-weight: 800;">الأوامر المبرمجة الحالية</h3>
+            </div>
+
+            {% if custom_commands %}
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                {% for cmd in custom_commands %}
+                <div
+                    style="background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); border-radius: 16px; padding: 1.2rem;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <div
+                                style="width: 40px; height: 40px; border-radius: 10px; background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center; font-family: monospace; font-weight: 900; color: var(--accent-primary); border: 1px solid rgba(255,255,255,0.05);">
+                                /
+                            </div>
+                            <div>
+                                <h4 style="font-size: 1.1rem; font-weight: 800; color: white; margin-bottom: 4px;">{{
+                                    prefix }}{{ cmd.name }}</h4>
+                                <p style="font-size: 0.9rem; color: var(--text-secondary);">{{ cmd.response }}</p>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 8px;">
+                            <button onclick="toggleEdit('edit-{{ cmd.id }}')"
+                                style="background: rgba(99, 102, 241, 0.1); border: 1px solid rgba(99, 102, 241, 0.2); color: var(--accent-secondary); width: 38px; height: 38px; border-radius: 10px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center;">
+                                <i class="fa-solid fa-pen-to-square" style="font-size: 0.9rem;"></i>
+                            </button>
+                            <form action="/api/commands/delete" method="POST" style="display: inline;">
+                                <input type="hidden" name="guild_id" value="{{ guild_id }}">
+                                <input type="hidden" name="command_id" value="{{ cmd.id }}">
+                                <button type="submit"
+                                    style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); color: var(--danger); width: 38px; height: 38px; border-radius: 10px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center;"
+                                    onclick="return confirm('هل أنت متأكد؟')">
+                                    <i class="fa-solid fa-trash-can" style="font-size: 0.9rem;"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div id="edit-{{ cmd.id }}"
+                        style="display: none; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px dashed rgba(255,255,255,0.1);">
+                        <form action="/api/commands/update" method="POST">
+                            <input type="hidden" name="guild_id" value="{{ guild_id }}">
+                            <input type="hidden" name="command_id" value="{{ cmd.id }}">
+                            <div
+                                style="display: grid; grid-template-columns: 1fr 2fr auto; gap: 1rem; align-items: end;">
+                                <div>
+                                    <label
+                                        style="display: block; margin-bottom: 8px; font-size: 0.85rem; color: var(--text-secondary);">الاسم
+                                        الجديد</label>
+                                    <input type="text" name="command_name" value="{{ cmd.name }}" required
+                                        style="background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); border-radius: 10px; padding: 10px 15px; width: 100%; color: white;">
+                                </div>
+                                <div>
+                                    <label
+                                        style="display: block; margin-bottom: 8px; font-size: 0.85rem; color: var(--text-secondary);">الرد
+                                        الجديد</label>
+                                    <input type="text" name="response" value="{{ cmd.response }}" required
+                                        style="background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); border-radius: 10px; padding: 10px 15px; width: 100%; color: white;">
+                                </div>
+                                <button type="submit" class="btn btn-outline" style="height: 42px;">
+                                    <i class="fa-solid fa-check"></i> حفظ
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div style="text-align: center; padding: 2rem;">
+                <p style="color: var(--text-secondary);">لا توجد أوامر مخصصة.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Section: Official Command Renaming -->
+    <div id="section-official" style="display: none;">
+        {% for cog_name, commands in official_commands.items() %}
+        <div class="glass-card" style="margin-bottom: 2rem;">
+            <div
+                style="display: flex; align-items: center; gap: 12px; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                <i class="fa-solid fa-folder-open" style="color: var(--accent-primary); font-size: 1.3rem;"></i>
+                <h3 style="font-size: 1.2rem; font-weight: 800;">قسم {{ cog_name.capitalize() }}</h3>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 1.5rem;">
+                {% for cmd in commands %}
+                <div
+                    style="background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); border-radius: 16px; padding: 1.2rem;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                        <div>
+                            <span
+                                style="font-size: 0.75rem; color: var(--accent-primary); font-weight: 700; text-transform: uppercase;">الأمر
+                                الأصلي: {{ cmd.name }}</span>
+                            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px;">{{
+                                cmd.description }}</p>
+                        </div>
+                    </div>
+
+                    <form action="/api/commands/rename" method="POST">
+                        <input type="hidden" name="guild_id" value="{{ guild_id }}">
+                        <input type="hidden" name="original_name" value="{{ cmd.name }}">
+                        <div style="display: flex; gap: 10px;">
+                            <div style="position: relative; flex: 1;">
+                                <input type="text" name="alias_name" value="{{ cmd.current_alias }}"
+                                    placeholder="{{ prefix }}{{ cmd.name }}"
+                                    style="background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); border-radius: 10px; padding: 10px 15px 10px 35px; width: 100%; color: white; transition: all 0.3s; font-family: monospace;">
+                                <i class="fa-solid fa-terminal"
+                                    style="position: absolute; left: 12px; top: 12px; font-size: 0.8rem; color: var(--text-secondary);"></i>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="padding: 0 15px;">
+                                <i class="fa-solid fa-save"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    function switchTab(tab) {
+        // Toggle Sections
+        document.getElementById('section-custom').style.display = tab === 'custom' ? 'block' : 'none';
+        document.getElementById('section-official').style.display = tab === 'official' ? 'block' : 'none';
+
+        // Toggle Button Styles
+        const customTab = document.getElementById('tab-custom');
+        const officialTab = document.getElementById('tab-official');
+
+        if (tab === 'custom') {
+            customTab.style.background = 'rgba(139, 92, 246, 0.1)';
+            customTab.style.borderColor = 'var(--accent-primary)';
+            customTab.style.color = 'var(--accent-primary)';
+
+            officialTab.style.background = 'transparent';
+            officialTab.style.borderColor = 'transparent';
+            officialTab.style.color = 'var(--text-secondary)';
+        } else {
+            officialTab.style.background = 'rgba(139, 92, 246, 0.1)';
+            officialTab.style.borderColor = 'var(--accent-primary)';
+            officialTab.style.color = 'var(--accent-primary)';
+
+            customTab.style.background = 'transparent';
+            customTab.style.borderColor = 'transparent';
+            customTab.style.color = 'var(--text-secondary)';
+        }
+    }
+
+    // Initialize Active Tab
+    switchTab('custom');
+
+    function toggleEdit(id) {
+        const form = document.getElementById(id);
+        const allForms = document.querySelectorAll('[id^="edit-"]');
+
+        allForms.forEach(f => {
+            if (f.id !== id) f.style.display = 'none';
+        });
+
+        if (form.style.display === "none" || form.style.display === "") {
+            form.style.display = "block";
+        } else {
+            form.style.display = "none";
+        }
+    }
+</script>
+
+<style>
+    input:focus {
+        outline: none;
+        border-color: var(--accent-primary) !important;
+        background: rgba(0, 0, 0, 0.3) !important;
+    }
+
+    @media (max-width: 900px) {
+
+        div[style*="grid-template-columns: 1fr 2fr auto"],
+        div[style*="grid-template-columns: repeat(auto-fill, minmax(350px, 1fr))"] {
+            grid-template-columns: 1fr !important;
+        }
+    }
+</style>
+{% endblock %}

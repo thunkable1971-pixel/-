@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سيرفراتي - FALCON BOT</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .servers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            padding: 30px;
+        }
+
+        .server-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .server-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .server-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .server-icon img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .server-name {
+            font-size: 20px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .server-info {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .server-badges {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-admin {
+            background: #10b981;
+            color: white;
+        }
+
+        .badge-owner {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .badge-member {
+            background: #6b7280;
+            color: white;
+        }
+
+        .server-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            text-decoration: none;
+            text-align: center;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .no-servers {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .no-servers-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+
+        .no-servers h2 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .no-servers p {
+            color: #666;
+            margin-bottom: 25px;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">🦅 FALCON BOT</a>
+            <div class="nav-links">
+                <a href="/dashboard">لوحة التحكم</a>
+                <a href="/servers" class="active">سيرفراتي</a>
+                {% if session.is_owner %}
+                <a href="/admin">الإدارة</a>
+                {% endif %}
+                <a href="/logout">تسجيل الخروج</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div style="padding: 30px 0;">
+            <h1 style="text-align: center; margin-bottom: 10px;">🌐 سيرفراتي</h1>
+            <p style="text-align: center; color: #666; margin-bottom: 30px;">
+                السيرفرات التي أنت عضو فيها والبوت موجود فيها
+            </p>
+
+            {% if servers %}
+            <div class="servers-grid">
+                {% for server in servers %}
+                <div class="server-card">
+                    <div class="server-icon">
+                        {% if server.icon %}
+                        <img src="{{ server.icon }}" alt="{{ server.name }}">
+                        {% else %}
+                        {{ server.name[0] }}
+                        {% endif %}
+                    </div>
+
+                    <div class="server-name">{{ server.name }}</div>
+
+                    <div class="server-info">
+                        👥 {{ server.member_count }} عضو
+                    </div>
+
+                    <div class="server-badges">
+                        {% if server.owner %}
+                        <span class="badge badge-owner">👑 المالك</span>
+                        {% endif %}
+                        {% if server.has_admin %}
+                        <span class="badge badge-admin">⚙️ مدير</span>
+                        {% else %}
+                        <span class="badge badge-member">👤 عضو</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="server-actions">
+                        <a href="/server/{{ server.id }}" class="btn btn-secondary">
+                            📊 عرض
+                        </a>
+                        {% if server.has_admin %}
+                        <a href="/server/{{ server.id }}/admin" class="btn btn-primary">
+                            ⚙️ إدارة
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="no-servers">
+                <div class="no-servers-icon">🤷</div>
+                <h2>لا توجد سيرفرات</h2>
+                <p>البوت غير موجود في أي سيرفر أنت عضو فيه</p>
+                <a href="/" class="btn btn-primary" style="display: inline-block; padding: 12px 30px;">
+                    العودة للرئيسية
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+
+</html>

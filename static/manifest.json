@@ -1,0 +1,20 @@
+{
+    "name": "Falcon Bot Premium",
+    "short_name": "FalconBot",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#030303",
+    "theme_color": "#f59e0b",
+    "icons": [
+        {
+            "src": "https://cdn.discordapp.com/embed/avatars/0.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "https://cdn.discordapp.com/embed/avatars/0.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        }
+    ]
+}

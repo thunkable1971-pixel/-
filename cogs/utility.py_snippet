@@ -1,0 +1,45 @@
+    @commands.command(name="حالة", aliases=["status", "botstatus"])
+    async def status(self, ctx):
+        """عرض حالة البوت والمشاكل الحالية"""
+        import platform
+        import sys
+        import sqlite3
+        
+        embed = discord.Embed(title="📊 حالة البوت العامة", color=discord.Color.blue())
+        
+        # 1. System Info
+        embed.add_field(name="نظام التشغيل", value=f"{platform.system()} {platform.release()}")
+        embed.add_field(name="Python", value=platform.python_version())
+        embed.add_field(name="Discord.py", value=discord.__version__)
+        
+        # 2. Ping
+        ping = round(self.bot.latency * 1000)
+        embed.add_field(name="سرعة الاستجابة", value=f"{ping}ms")
+        
+        # 3. Database Check
+        try:
+            conn = sqlite3.connect("database.db")
+            c = conn.cursor()
+            c.execute("SELECT 1")
+            conn.close()
+            db_status = "✅ متصل"
+        except Exception as e:
+            db_status = f"❌ خطأ: {str(e)}"
+        embed.add_field(name="قاعدة البيانات", value=db_status)
+        
+        # 4. Dashboard Status
+        dash_cog = self.bot.get_cog("Dashboard")
+        dash_status = "✅ يعمل" if dash_cog else "❌ غير محمل"
+        embed.add_field(name="لوحة التحكم", value=dash_status)
+        
+        # 5. Extension Errors
+        if hasattr(self.bot, 'loading_errors') and self.bot.loading_errors:
+            error_text = ""
+            for ext, err in self.bot.loading_errors.items():
+                error_text += f"**{ext}:** `{err}`\n"
+            embed.add_field(name="⚠️ مشاكل التحميل", value=error_text, inline=False)
+        else:
+            embed.add_field(name="✅ ملفات النظام", value="جميع الملفات تعمل بنجاح", inline=False)
+            
+        embed.set_footer(text=f"طلب بواسطة: {ctx.author.name}", icon_url=ctx.author.display_avatar.url)
+        await ctx.send(embed=embed)

@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم - {{ guild.name }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=2">
+    <!-- Chart.js for graphs if needed later -->
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    <meta name="theme-color" content="#f59e0b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .sidebar {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            height: fit-content;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .server-icon-large {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: block;
+            border: 4px solid #fff;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-menu a {
+            display: block;
+            padding: 12px 15px;
+            color: #555;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin: 10px 0;
+            color: #333;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .section-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th,
+        .table td {
+            text-align: right;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .table th {
+            font-size: 14px;
+            color: #888;
+            font-weight: 500;
+        }
+
+        .user-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+        }
+
+        .rank-badge {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .rank-1 {
+            background: #FFD700;
+        }
+
+        .rank-2 {
+            background: #C0C0C0;
+        }
+
+        .rank-3 {
+            background: #CD7F32;
+        }
+
+        .rank-other {
+            background: #eee;
+            color: #555;
+        }
+
+        /* Responsive Grid Classes */
+        .premium-grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .premium-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+            }
+
+            .premium-grid-3,
+            .premium-grid-2,
+            .stats-grid {
+                grid-template-columns: 1fr !important;
+            }
+
+            .stat-card[style*="grid-column: span 2"] {
+                grid-column: span 1 !important;
+            }
+
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+    </style>
+    {% if is_premium_bot %}
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Cairo:wght@400;600;700&display=swap');
+
+        :root {
+            /* Luxury Gold Palette */
+            --gold-1: #BF953F;
+            --gold-2: #FCF6BA;
+            --gold-3: #B38728;
+            --gold-4: #FBF5B7;
+            --gold-5: #AA771C;
+
+            --royal-bg: #030303;
+            --royal-card: rgba(20, 20, 20, 0.7);
+        }
+
+        body {
+            background-color: var(--royal-bg);
+            background-image:
+                radial-gradient(circle at 10% 10%, rgba(191, 149, 63, 0.05), transparent 20%),
+                radial-gradient(circle at 90% 90%, rgba(170, 119, 28, 0.05), transparent 20%);
+            color: #fff;
+        }
+
+        /* Luxury Cards */
+        .sidebar,
+        .stat-card,
+        .section-card {
+            background: var(--royal-card);
+            border: 1px solid transparent !important;
+            border-image-source: linear-gradient(135deg, var(--gold-1), transparent, var(--gold-3)) !important;
+            border-image-slice: 1 !important;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(15px);
+            color: #fff;
+        }
+
+        /* Gold Accents */
+        .sidebar-header,
+        .section-header {
+            border-bottom: 1px solid var(--gold-5) !important;
+        }
+
+        .stat-value,
+        .server-icon-large {
+            color: var(--gold-2);
+            text-shadow: 0 0 15px rgba(191, 149, 63, 0.4);
+        }
+
+        .server-icon-large {
+            border-color: var(--gold-1);
+            box-shadow: 0 0 20px rgba(191, 149, 63, 0.3);
+        }
+
+        .stat-label {
+            color: var(--gold-4);
+            font-family: 'Cinzel', serif;
+            letter-spacing: 1px;
+        }
+
+        /* Menu Items */
+        .sidebar-menu a {
+            color: #ccc;
+            border: 1px solid transparent;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: linear-gradient(90deg, rgba(191, 149, 63, 0.2), transparent);
+            border-right: 2px solid var(--gold-1);
+            color: var(--gold-2);
+        }
+
+        /* Section Titles */
+        .section-title {
+            background: linear-gradient(to right, var(--gold-2), var(--gold-1));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+        }
+
+        /* Tables */
+        .table th {
+            color: var(--gold-3);
+            border-bottom: 1px solid var(--gold-5);
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        .table td {
+            border-bottom: 1px solid rgba(191, 149, 63, 0.1);
+            color: #fff;
+        }
+
+        /* Rank Badges */
+        .rank-1 {
+            background: linear-gradient(135deg, #FFD700, #B8860B);
+            box-shadow: 0 0 10px #FFD700;
+            color: black;
+        }
+
+        .rank-2 {
+            background: linear-gradient(135deg, #E0E0E0, #757575);
+            color: black;
+        }
+
+        .rank-3 {
+            background: linear-gradient(135deg, #CD7F32, #8B4513);
+            color: black;
+        }
+
+        .rank-other {
+            background: rgba(255, 255, 255, 0.05);
+            color: #aaa;
+        }
+
+        /* Navbar Override */
+        .navbar {
+            background: linear-gradient(to bottom, #000, rgba(10, 10, 10, 0.9));
+            border-bottom: 1px solid var(--gold-5);
+        }
+
+        .logo {
+            background: linear-gradient(to right, var(--gold-2), var(--gold-1), var(--gold-3));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+        }
+    </style>
+    {% endif %}
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">
+                {% if is_premium_bot %}
+                👑 FALCON PREMIUM
+                {% else %}
+                🦅 FALCON BOT
+                {% endif %}
+            </a>
+            <div class="nav-links">
+                <a href="/dashboard">لوحة التحكم</a>
+                <a href="/servers">سيرفراتي</a>
+                <a href="/logout">تسجيل الخروج</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="dashboard-container">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    {% if guild.icon %}
+                    <img src="{{ guild.icon.url }}" alt="{{ guild.name }}" class="server-icon-large">
+                    {% else %}
+                    <div class="server-icon-large"
+                        style="background: #667eea; display: flex; align-items: center; justify-content: center; color: white; font-size: 36px;">
+                        {{ guild.name[0] }}</div>
+                    {% endif %}
+                    <h3 style="margin-bottom: 5px;">{{ guild.name }}</h3>
+                    <span style="color: #666; font-size: 14px;">{{ guild.member_count }} عضو</span>
+                </div>
+
+                <div class="sidebar-menu">
+                    <a href="/server/{{ guild.id }}" class="active">📊 الإحصائيات</a>
+                    {% if has_admin %}
+                    <a href="/server/{{ guild.id }}/admin">⚙️ الإدارة</a>
+                    {% endif %}
+                    <a href="/servers">🔙 العودة</a>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- PREMIUM MAIN CONTENT -->
+                {% if is_premium_bot %}
+                <div class="stats-grid">
+                    <div class="stat-card"
+                        style="grid-column: span 2; background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), transparent);">
+                        <div class="stat-label">📩 إجمالي الرسائل</div>
+                        <div class="stat-value" style="font-size: 3rem;">{{ total_messages }}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">🎤 ساعات الصوت</div>
+                        <div class="stat-value">{{ total_voice_time }}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">👥 الأعضاء</div>
+                        <div class="stat-value">{{ guild.member_count }}</div>
+                    </div>
+                </div>
+
+                <div class="premium-grid-3">
+                    <!-- Status Chart -->
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-title">📊 حالة الأعضاء</div>
+                        </div>
+                        <div style="height: 200px; position: relative;">
+                            <canvas id="statusChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Bot vs Human Chart -->
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-title">🤖 بشري vs بوت</div>
+                        </div>
+                        <div style="height: 200px; position: relative;">
+                            <canvas id="typeChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Top Roles Chart -->
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-title">🛡️ الرتب الأكثر شعبية</div>
+                        </div>
+                        <div style="height: 200px; position: relative;">
+                            <canvas id="rolesChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Activity Grid (Enhanced) -->
+                <div class="premium-grid-2">
+                    <!-- Live Voice Users -->
+                    <div class="section-card" style="border: 1px solid #10b981;">
+                        <div class="section-header">
+                            <div class="section-title">🔊 المتواجدون في الصوت الآن <span
+                                    style="font-size:0.8em; opacity:0.7">({{ live_voice_users|length }})</span></div>
+                            <span class="pulsating-circle"
+                                style="background: #10b981; width: 10px; height: 10px; border-radius: 50%; display:inline-block;"></span>
+                        </div>
+                        <div style="max-height: 300px; overflow-y: auto;">
+                            <!-- Same Table Structure -->
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>العضو</th>
+                                        <th>القناة</th>
+                                        <th>الحالة</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if live_voice_users %}
+                                    {% for user in live_voice_users %}
+                                    <tr>
+                                        <td>
+                                            <div class="user-cell">
+                                                <img src="{{ user.avatar_url }}" class="user-avatar"
+                                                    onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'">
+                                                <span>{{ user.name }}</span>
+                                            </div>
+                                        </td>
+                                        <td>{{ user.channel }}</td>
+                                        <td>
+                                            {% if user.is_mute %}🔇{% endif %}
+                                            {% if user.is_deaf %}🙉{% endif %}
+                                            {% if not user.is_mute and not user.is_deaf %}🟢{% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="3" style="text-align: center;">لا يوجد أحد في الصوت حالياً</td>
+                                    </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Recent Text Activity -->
+                    <div class="section-card" style="border: 1px solid #6366f1;">
+                        <div class="section-header">
+                            <div class="section-title">💬 النشاط الأخير</div>
+                        </div>
+                        <div style="max-height: 300px; overflow-y: auto;">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>العضو</th>
+                                        <th>الوقت</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if recent_text_users %}
+                                    {% for user in recent_text_users %}
+                                    <tr>
+                                        <td>
+                                            <div class="user-cell">
+                                                <img src="{{ user.avatar_url }}" class="user-avatar"
+                                                    onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'">
+                                                <span>{{ user.name }}</span>
+                                            </div>
+                                        </td>
+                                        <td>{{ user.time_ago }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="2" style="text-align: center;">لا يوجد نشاط كتابي مؤخراً</td>
+                                    </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Leaderboards Grid -->
+                <div class="premium-grid-2">
+                    <!-- Text Leaderboard -->
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-title">🏆 أبطال الشات</div>
+                        </div>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>العضو</th>
+                                    <th>XP</th>
+                                    <th>Lv</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if top_text %}
+                                {% for user in top_text %}
+                                <tr>
+                                    <td>
+                                        <div
+                                            class="rank-badge {{ 'rank-' ~ loop.index if loop.index <= 3 else 'rank-other' }}">
+                                            {{ loop.index }}</div>
+                                    </td>
+                                    <td>
+                                        <div class="user-cell"><img src="{{ user.avatar_url }}" class="user-avatar">
+                                            <span>{{ user.name }}</span>
+                                        </div>
+                                    </td>
+                                    <td style="color:var(--gold-2)">{{ user.xp }}</td>
+                                    <td>{{ user.level }}</td>
+                                </tr>
+                                {% endfor %}
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- Voice Leaderboard -->
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-title">🎤 أبطال الصوت</div>
+                        </div>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>العضو</th>
+                                    <th>الوقت</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if top_voice %}
+                                {% for user in top_voice %}
+                                <tr>
+                                    <td>
+                                        <div
+                                            class="rank-badge {{ 'rank-' ~ loop.index if loop.index <= 3 else 'rank-other' }}">
+                                            {{ loop.index }}</div>
+                                    </td>
+                                    <td>
+                                        <div class="user-cell"><img src="{{ user.avatar_url }}" class="user-avatar">
+                                            <span>{{ user.name }}</span>
+                                        </div>
+                                    </td>
+                                    <td style="color:var(--gold-2)">{{ user.time_str }}</td>
+                                </tr>
+                                {% endfor %}
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <script>
+                    // Render Charts for Premium
+                    {% if is_premium_bot %}
+                    Chart.defaults.color = '#ccc';
+                    Chart.defaults.borderColor = 'rgba(255,255,255,0.1)';
+
+                    // 1. Status Chart
+                    new Chart(document.getElementById('statusChart'), {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Online', 'Idle', 'DnD', 'Offline'],
+                            datasets: [{
+                                data: [{{ online_count }}, {{ idle_count }}, {{ dnd_count }}, {{ offline_count }}],
+                        backgroundColor: ['#22c55e', '#facc15', '#ef4444', '#94a3b8'],
+                        borderWidth: 0
+                            }]
+                        },
+                        options: { plugins: { legend: { position: 'right', labels: { boxWidth: 10 } } }, maintainAspectRatio: false }
+                    });
+
+                    // 2. Type Chart
+                    new Chart(document.getElementById('typeChart'), {
+                        type: 'pie',
+                        data: {
+                            labels: ['Human', 'Bot'],
+                            datasets: [{
+                                data: [{{ human_count }}, {{ bot_count }}],
+                        backgroundColor: ['#3b82f6', '#f59e0b'],
+                        borderWidth: 0
+                    }]
+                        },
+                        options: { plugins: { legend: { position: 'right' } }, maintainAspectRatio: false }
+                    });
+
+                    // 3. Roles Chart
+                    new Chart(document.getElementById('rolesChart'), {
+                        type: 'bar',
+                        data: {
+                            labels: [{% for r in top_roles %}'{{ r.name }}',{% endfor %}],
+                        datasets: [{
+                            label: 'Members',
+                            data: [{% for r in top_roles %}{{ r.count }}, {% endfor %}],
+                        backgroundColor: 'rgba(245, 158, 11, 0.6)',
+                        borderColor: '#f59e0b',
+                        borderWidth: 1
+                            }]
+                        },
+                        options: { indexAxis: 'y', plugins: { legend: { display: false } }, maintainAspectRatio: false }
+                    });
+                    {% endif %}
+                </script>
+
+                {% else %}
+                <!-- STANDARD LAYOUT RESTORED BELOW -->
+                <!-- Top Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">📩 رسائل السيرفر</div>
+                        <div class="stat-value">{{ total_messages }}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">👥 الأعضاء المتفاعلين</div>
+                        <div class="stat-value">{{ interacting_count }}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">🟢 المتصلين الآن</div>
+                        <div class="stat-value">{{ online_count }}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">🤖 عدد البوتات</div>
+                        <div class="stat-value">{{ bot_count }}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">👮 الادمنز</div>
+                        <div class="stat-value">{{ admin_count }}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">🎤 وقت الصوت الكلي</div>
+                        <div class="stat-value">{{ total_voice_time }}</div>
+                        <div style="font-size: 12px; color: #888;">ساعات</div>
+                    </div>
+                </div>
+
+                <!-- Live Activity Grid -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                    <!-- Live Voice Users -->
+                    <div class="section-card" style="border: 1px solid #10b981;">
+                        <div class="section-header">
+                            <div class="section-title">🔊 المتواجدون في الصوت الآن</div>
+                            <span
+                                style="background: #10b981; color: white; padding: 2px 8px; border-radius: 10px; font-size: 12px;">Live</span>
+                        </div>
+                        <div style="max-height: 300px; overflow-y: auto;">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>العضو</th>
+                                        <th>القناة</th>
+                                        <th>الحالة</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if live_voice_users %}
+                                    {% for user in live_voice_users %}
+                                    <tr>
+                                        <td>
+                                            <div class="user-cell">
+                                                <img src="{{ user.avatar_url }}" class="user-avatar"
+                                                    onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'">
+                                                <span>{{ user.name }}</span>
+                                            </div>
+                                        </td>
+                                        <td>{{ user.channel }}</td>
+                                        <td>
+                                            {% if user.is_mute %}🔇{% endif %}
+                                            {% if user.is_deaf %}🙉{% endif %}
+                                            {% if not user.is_mute and not user.is_deaf %}🟢{% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="3" style="text-align: center;">لا يوجد أحد في الصوت حالياً</td>
+                                    </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Recent Text Activity -->
+                    <div class="section-card" style="border: 1px solid #6366f1;">
+                        <div class="section-header">
+                            <div class="section-title">💬 نشاط الكتابة (آخر 15 دقيقة)</div>
+                            <span
+                                style="background: #6366f1; color: white; padding: 2px 8px; border-radius: 10px; font-size: 12px;">Recent</span>
+                        </div>
+                        <div style="max-height: 300px; overflow-y: auto;">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>العضو</th>
+                                        <th>الوقت</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if recent_text_users %}
+                                    {% for user in recent_text_users %}
+                                    <tr>
+                                        <td>
+                                            <div class="user-cell">
+                                                <img src="{{ user.avatar_url }}" class="user-avatar"
+                                                    onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'">
+                                                <span>{{ user.name }}</span>
+                                            </div>
+                                        </td>
+                                        <td>{{ user.time_ago }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="2" style="text-align: center;">لا يوجد نشاط كتابي مؤخراً</td>
+                                    </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <!-- Text Leaderboard -->
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-title">💬 الأكثر تفاعلاً (كتابة)</div>
+                        </div>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>العضو</th>
+                                    <th>XP</th>
+                                    <th>Lv</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if top_text %}
+                                {% for user in top_text %}
+                                <tr>
+                                    <td>
+                                        <div
+                                            class="rank-badge {{ 'rank-' ~ loop.index if loop.index <= 3 else 'rank-other' }}">
+                                            {{ loop.index }}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="user-cell">
+                                            <img src="{{ user.avatar_url }}" class="user-avatar"
+                                                onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'">
+                                            <span>{{ user.name }}</span>
+                                        </div>
+                                    </td>
+                                    <td>{{ user.xp }}</td>
+                                    <td>{{ user.level }}</td>
+                                </tr>
+                                {% endfor %}
+                                {% else %}
+                                <tr>
+                                    <td colspan="4" style="text-align: center;">لا توجد بيانات</td>
+                                </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Voice Leaderboard -->
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-title">🎙️ الأكثر تفاعلاً (صوت)</div>
+                        </div>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>العضو</th>
+                                    <th>الوقت</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if top_voice %}
+                                {% for user in top_voice %}
+                                <tr>
+                                    <td>
+                                        <div
+                                            class="rank-badge {{ 'rank-' ~ loop.index if loop.index <= 3 else 'rank-other' }}">
+                                            {{ loop.index }}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="user-cell">
+                                            <img src="{{ user.avatar_url }}" class="user-avatar"
+                                                onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'">
+                                            <span>{{ user.name }}</span>
+                                        </div>
+                                    </td>
+                                    <td>{{ user.time_str }}</td>
+                                </tr>
+                                {% endfor %}
+                                {% else %}
+                                <tr>
+                                    <td colspan="3" style="text-align: center;">لا توجد بيانات</td>
+                                </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endif %}
+
+            </main>
+        </div>
+    </div>
+</body>
+
+</html>

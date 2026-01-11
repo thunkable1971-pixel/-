@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block breadcrumb %}
+<i class="fa-solid fa-terminal"></i> محرر الأوامر
+{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    {% if not is_premium %}
+    <div class="glass-card" style="text-align: center; padding: 3rem;">
+        <i class="fa-solid fa-lock"
+            style="font-size: 4rem; color: var(--warning); margin-bottom: 1rem; opacity: 0.5;"></i>
+        <h2 style="color: var(--warning);">ميزة البريميوم فقط!</h2>
+        <p style="color: var(--text-secondary); margin: 1rem 0 2rem;">
+            قم بترقية سيرفرك للوصول لمحرر الأوامر المتقدم
+        </p>
+        <a href="/premium" class="btn btn-primary">
+            <i class="fa-solid fa-crown"></i> عرض البريميوم
+        </a>
+    </div>
+    {% else %}
+
+    <!-- Server Selector -->
+    <div class="glass-card" style="margin-bottom: 2rem;">
+        <h3 style="margin-bottom: 1rem;"><i class="fa-solid fa-server"></i> اختر السيرفر</h3>
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            {% for guild in guilds %}
+            <a href="/premium/commands/{{ guild.id }}"
+                class="btn {% if guild.id == guild_id %}btn-primary{% else %}btn-outline{% endif %}">
+                {% if guild.icon %}
+                <img src="{{ guild.icon }}" style="width: 20px; height: 20px; border-radius: 50%;">
+                {% endif %}
+                {{ guild.name }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Add New Command -->
+    <div class="glass-card" style="margin-bottom: 2rem;">
+        <h3 style="margin-bottom: 1.5rem;"><i class="fa-solid fa-plus"></i> إضافة أمر جديد</h3>
+        <form method="POST" action="/api/premium/commands/add">
+            <input type="hidden" name="guild_id" value="{{ guild_id }}">
+            <div style="display: grid; grid-template-columns: 1fr 2fr auto; gap: 1rem; align-items: end;">
+                <div>
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">اسم الأمر</label>
+                    <input type="text" name="command_name" placeholder="مثال: مرحبا" required style="width: 100%; padding: 0.75rem; border-radius: 12px; border: 1px solid var(--glass-border); 
+                                  background: rgba(255,255,255,0.05); color: white; font-family: inherit;">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">الرد</label>
+                    <input type="text" name="command_response" placeholder="مثال: أهلاً بك!" required style="width: 100%; padding: 0.75rem; border-radius: 12px; border: 1px solid var(--glass-border); 
+                                  background: rgba(255,255,255,0.05); color: white; font-family: inherit;">
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-plus"></i> إضافة
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Commands List -->
+    <div class="glass-card">
+        <h3 style="margin-bottom: 1.5rem;"><i class="fa-solid fa-list"></i> الأوامر المخصصة ({{ commands|length }})</h3>
+
+        {% if commands %}
+        <div style="display: grid; gap: 1rem;">
+            {% for cmd in commands %}
+            <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); 
+                        border-radius: 12px; padding: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: start; gap: 1rem;">
+                    <div style="flex: 1;">
+                        <h4 style="margin-bottom: 0.5rem; color: var(--accent-primary); font-size: 1.1rem;">
+                            <i class="fa-solid fa-terminal"></i> !{{ cmd.command_name }}
+                        </h4>
+                        <p style="color: var(--text-secondary); margin-bottom: 1rem;">{{ cmd.response }}</p>
+
+                        <!-- Edit Form (Hidden by default) -->
+                        <form method="POST" action="/api/premium/commands/edit" id="edit-{{ cmd.command_name }}"
+                            style="display: none; margin-top: 1rem;">
+                            <input type="hidden" name="guild_id" value="{{ guild_id }}">
+                            <input type="hidden" name="old_name" value="{{ cmd.command_name }}">
+                            <div style="display: grid; grid-template-columns: 1fr 2fr auto; gap: 1rem;">
+                                <input type="text" name="command_name" value="{{ cmd.command_name }}" required style="padding: 0.5rem; border-radius: 8px; border: 1px solid var(--glass-border); 
+                                              background: rgba(255,255,255,0.05); color: white; font-family: inherit;">
+                                <input type="text" name="command_response" value="{{ cmd.response }}" required style="padding: 0.5rem; border-radius: 8px; border: 1px solid var(--glass-border); 
+                                              background: rgba(255,255,255,0.05); color: white; font-family: inherit;">
+                                <div style="display: flex; gap: 0.5rem;">
+                                    <button type="submit" class="btn btn-primary" style="padding: 0.5rem 1rem;">
+                                        <i class="fa-solid fa-save"></i>
+                                    </button>
+                                    <button type="button" onclick="toggleEdit('{{ cmd.command_name }}')"
+                                        class="btn btn-outline" style="padding: 0.5rem 1rem;">
+                                        <i class="fa-solid fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button onclick="toggleEdit('{{ cmd.command_name }}')" class="btn btn-outline"
+                            style="padding: 0.5rem 1rem;" title="تعديل">
+                            <i class="fa-solid fa-edit"></i>
+                        </button>
+                        <form method="POST" action="/api/premium/commands/delete" style="margin: 0;"
+                            onsubmit="return confirm('هل أنت متأكد من حذف هذا الأمر؟');">
+                            <input type="hidden" name="guild_id" value="{{ guild_id }}">
+                            <input type="hidden" name="command_name" value="{{ cmd.command_name }}">
+                            <button type="submit" class="btn btn-outline"
+                                style="padding: 0.5rem 1rem; border-color: var(--danger); color: var(--danger);"
+                                title="حذف">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 3rem; color: var(--text-secondary);">
+            <i class="fa-solid fa-inbox" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+            <p>لا توجد أوامر مخصصة حالياً</p>
+            <p style="font-size: 0.9rem; margin-top: 0.5rem;">أضف أمرك الأول من الأعلى!</p>
+        </div>
+        {% endif %}
+    </div>
+
+    {% endif %}
+</div>
+
+<script>
+    function toggleEdit(commandName) {
+        const form = document.getElementById('edit-' + commandName);
+        if (form.style.display === 'none') {
+            form.style.display = 'grid';
+        } else {
+            form.style.display = 'none';
+        }
+    }
+</script>
+
+<style>
+    input:focus {
+        outline: none;
+        border-color: var(--accent-primary);
+        box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+    }
+</style>
+{% endblock %}
